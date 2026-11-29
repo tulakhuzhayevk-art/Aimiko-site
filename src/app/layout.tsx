@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import Script from "next/script";
 import { Toaster } from "sonner";
+import { NewYearPreloader, ScrollDrift, Snowfall, preloaderSeenScript } from "@/components/newyear";
 
 export const metadata: Metadata = {
   title: "Aimiko — Оптовые цены на электротранспорт",
@@ -39,6 +41,12 @@ export default function RootLayout({
       </head>
       <body>
         <Providers>{children}</Providers>
+        <Snowfall />
+        <ScrollDrift />
+        <NewYearPreloader />
+        <Script id="ny-preloader-seen" strategy="beforeInteractive">
+          {preloaderSeenScript}
+        </Script>
         <Toaster position="bottom-center" theme="dark" richColors />
       </body>
     </html>

@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { getServices, type Service } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
 const WHATSAPP = "https://wa.me/79882564919";
@@ -34,8 +35,8 @@ export default function ServicesPage() {
         style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)" }}
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority />
+          <Link href="/" className="relative flex items-center gap-2">
+            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
           </Link>
           <nav className="hidden items-center gap-6 text-sm md:flex" style={{ color: "var(--text-muted)" }}>
             <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>
@@ -60,6 +61,7 @@ export default function ServicesPage() {
             </button>
           </div>
         </div>
+        <Garland />
       </header>
 
       <div className="mx-auto max-w-[1400px] px-5 pt-24 pb-16" style={{ paddingTop: "calc(env(safe-area-inset-top) + 6rem)" }}>
@@ -102,7 +104,7 @@ export default function ServicesPage() {
               <Link
                 key={service.id}
                 href={`/services/${service.id}`}
-                className="group grid gap-8 lg:gap-12 lg:grid-cols-2 items-center overflow-hidden rounded-2xl border p-4 lg:p-6 transition hover:border-[#00FF99]/40"
+                className="ny-snowcap group grid gap-8 lg:gap-12 lg:grid-cols-2 items-center overflow-hidden rounded-2xl border p-4 lg:p-6 transition hover:border-[#00FF99]/40"
                 style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}
               >
                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl" style={{ background: "var(--bg-deeper)" }}>
@@ -190,7 +192,8 @@ export default function ServicesPage() {
         </div>
       </div>
 
-      <footer className="border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+        <SnowDrift />
         <div className="mx-auto max-w-[1400px] text-center text-sm" style={{ color: "var(--text-faint)" }}>
           <p>© {new Date().getFullYear()} Aimiko. Москва, ул. Вернисажная, 13 (м. Локомотив)</p>
           <p className="mt-2">

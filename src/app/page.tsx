@@ -18,6 +18,7 @@ import {
   Send,
   ShieldCheck,
   ShoppingCart,
+  Snowflake,
   Sparkles,
   Star,
   Truck,
@@ -42,6 +43,7 @@ import { categories, type Category } from "@/data/categories";
 import { type Product } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
+import { Countdown, Garland, GiftBow, LogoHat, Ornaments, SnowDrift } from "@/components/newyear";
 
 /* ───── YouTube SVG icon (lucide не экспортирует Youtube в новых версиях) ───── */
 function YoutubeIcon({ size = 18 }: { size?: number }) {
@@ -130,7 +132,7 @@ const categoryIcons = { Bike, Zap, BatteryCharging, Wrench } as const;
         variants={fadeUp}
         whileHover={{ y: -6 }}
         onClick={onClick}
-        className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl border p-7 text-left transition"
+        className="ny-snowcap group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl border p-7 text-left transition"
         style={{
           borderColor: isActive ? "#00FF99" : "var(--border)",
           background: isActive ? "var(--accent-soft)" : "var(--bg-elevated)",
@@ -186,7 +188,7 @@ function ProductCard({ product }: { product: Product }) {
     <motion.div
       variants={fadeUp}
       whileHover={{ y: -8 }}
-      className="group flex flex-col overflow-hidden rounded-[28px] border shadow-xl shadow-black/20 transition cursor-pointer"
+      className="ny-snowcap group flex flex-col overflow-hidden rounded-[28px] border shadow-xl shadow-black/20 transition cursor-pointer"
       style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}
     >
       {/* Image area */}
@@ -210,12 +212,12 @@ function ProductCard({ product }: { product: Product }) {
         {/* Badges */}
         <div className="absolute left-4 top-4 flex flex-col gap-2">
           {product.oldPrice && (
-            <span className="rounded-full bg-[#00FF99] px-3 py-1 text-xs font-bold text-black">
+            <span className="ny-bauble ny-bauble--red rounded-full bg-[#00FF99] px-3 py-1 text-xs font-bold text-black">
               Скидка
             </span>
           )}
           {product.isNew && (
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-black">
+            <span className="ny-bauble ny-bauble--gold rounded-full bg-white px-3 py-1 text-xs font-bold text-black">
               New
             </span>
           )}
@@ -472,7 +474,7 @@ function ProductCard({ product }: { product: Product }) {
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5">
           {/* Logo + Nav */}
           <div className="flex items-center gap-10">
-            <a href="#top" className="flex items-center gap-2">
+            <a href="#top" className="relative flex items-center gap-2">
               <Image
                 src="/logo.png"
                 alt="Aimiko"
@@ -481,7 +483,7 @@ function ProductCard({ product }: { product: Product }) {
                 className="h-10 w-auto object-contain"
                 priority
               />
-          
+              <LogoHat />
             </a>
             <nav
               className="hidden items-center gap-6 text-sm xl:flex"
@@ -584,6 +586,7 @@ function ProductCard({ product }: { product: Product }) {
           activeCategoryId={activeCategoryId}
           setActiveCategoryId={setActiveCategoryId}
         />
+        <Garland />
       </header>
 
       {/* ════════════ MOBILE MENU ════════════ */}
@@ -667,6 +670,12 @@ function ProductCard({ product }: { product: Product }) {
       <section id="top" className="relative px-5 pb-24 pt-[calc(env(safe-area-inset-top)+9.5rem)] lg:pt-40">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
+            <motion.div
+              variants={fadeUp}
+              className="ny-greeting mb-3 mr-2 mt-3 lg:mt-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
+            >
+              <Snowflake size={16} /> <Countdown />
+            </motion.div>
             <motion.div
               variants={fadeUp}
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#00FF99]/30 bg-[#00FF99]/10 px-4 py-2 text-sm text-[#00FF99]"
@@ -767,6 +776,7 @@ function ProductCard({ product }: { product: Product }) {
             className="relative hidden lg:block"
           >
             <div className="absolute -inset-10 bg-[#00FF99]/20 blur-[120px]" />
+            <GiftBow />
             <div
               className="relative overflow-hidden rounded-[32px] border shadow-2xl shadow-black"
               style={{
@@ -1150,6 +1160,7 @@ function ProductCard({ product }: { product: Product }) {
             }}
           >
             <div className="pointer-events-none absolute -right-20 -top-20 hidden h-80 w-80 rounded-full bg-[#00FF99]/30 blur-[120px] md:block" />
+            <Ornaments />
             <div className="relative">
               <h2 className="max-w-3xl text-3xl font-black leading-[1.1] lg:text-5xl">
                 Готов выбрать свой{" "}
@@ -1204,12 +1215,13 @@ function ProductCard({ product }: { product: Product }) {
       {/* ════════════ FOOTER ════════════ */}
       <footer
         id="contacts"
-        className="border-t px-5 py-16"
+        className="relative border-t px-5 py-16"
         style={{
           borderColor: "var(--border)",
           background: "var(--bg-deeper)",
         }}
       >
+        <SnowDrift />
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {/* Col 1 */}

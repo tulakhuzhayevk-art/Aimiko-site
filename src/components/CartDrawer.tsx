@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Gift,
   Minus,
   Plus,
   Send,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { formatPrice, pluralItems, useCart } from "@/lib/cart-context";
+import { GiftIllustration } from "@/components/newyear";
 
 const FREE_DELIVERY_THRESHOLD = 50000;
 
@@ -211,7 +213,7 @@ ${orderMessage}`,
             }}
           >
             <header
-              className="flex items-center justify-between p-5"
+              className="ny-cart-head flex items-center justify-between p-5"
               style={{ borderBottom: "1px solid var(--border)" }}
             >
               <div className="flex items-center gap-3">
@@ -222,7 +224,7 @@ ${orderMessage}`,
                     color: "var(--accent)",
                   }}
                 >
-                  <ShoppingBag size={22} />
+                  <Gift size={22} />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold">Корзина</h3>
@@ -242,15 +244,7 @@ ${orderMessage}`,
 
             {items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-                <div
-                  className="flex h-24 w-24 items-center justify-center rounded-full"
-                  style={{ background: "var(--surface)" }}
-                >
-                  <ShoppingBag
-                    size={40}
-                    style={{ color: "var(--text-faint)" }}
-                  />
-                </div>
+                <GiftIllustration />
                 <p className="mt-6 text-xl font-bold">Корзина пуста</p>
                 <p
                   className="mt-2 max-w-[250px] text-sm"

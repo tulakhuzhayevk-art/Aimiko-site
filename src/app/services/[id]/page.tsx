@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { getService, type Service } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
 
@@ -55,8 +56,8 @@ export default function ServicePage() {
         style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)" }}
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority />
+          <Link href="/" className="relative flex items-center gap-2">
+            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
           </Link>
           <nav className="hidden items-center gap-6 text-sm md:flex" style={{ color: "var(--text-muted)" }}>
             <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>
@@ -81,6 +82,7 @@ export default function ServicePage() {
             </button>
           </div>
         </div>
+        <Garland />
       </header>
 
       <div className="mx-auto max-w-[1400px] px-5 pt-24 pb-16" style={{ paddingTop: "calc(env(safe-area-inset-top) + 6rem)" }}>
@@ -180,7 +182,8 @@ export default function ServicePage() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+        <SnowDrift />
         <div className="mx-auto max-w-[1400px] text-center text-sm" style={{ color: "var(--text-faint)" }}>
           <p>© {new Date().getFullYear()} Aimiko. Москва, ул. Вернисажная, 13 (м. Локомотив)</p>
           <p className="mt-2">

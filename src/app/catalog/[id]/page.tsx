@@ -25,6 +25,7 @@ import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories } from "@/data/categories";
 import { products as localProducts } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
@@ -112,8 +113,8 @@ export default function ProductPage() {
       <header className="fixed left-0 top-0 z-50 w-full border-b md:backdrop-blur-xl" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2">
-              <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority />
+            <Link href="/" className="relative flex items-center gap-2">
+              <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
             </Link>
             <Link href="/catalog" className="hidden text-sm transition hover:text-[#00FF99] md:block" style={{ color: "var(--text-muted)" }}>← Каталог</Link>
           </div>
@@ -125,6 +126,7 @@ export default function ProductPage() {
             </button>
           </div>
         </div>
+        <Garland />
       </header>
 
       <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-24" style={{ paddingTop: "calc(env(safe-area-inset-top) + 6rem)" }}>
@@ -156,8 +158,8 @@ export default function ProductPage() {
                 <motion.div key={product.images[imageIndex]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0"><Image src={product.images[imageIndex]} alt={product.name} fill sizes="(max-width: 1024px) 100vw, 600px" className="object-contain" priority /></motion.div>
               </AnimatePresence>
               <div className="absolute left-4 top-4 flex flex-col gap-1.5">
-                {product.oldPrice && <span className="rounded-full bg-[#00FF99] px-3 py-1 text-xs font-bold text-black">Скидка</span>}
-                {product.isNew && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-black">New</span>}
+                {product.oldPrice && <span className="ny-bauble ny-bauble--red rounded-full bg-[#00FF99] px-3 py-1 text-xs font-bold text-black">Скидка</span>}
+                {product.isNew && <span className="ny-bauble ny-bauble--gold rounded-full bg-white px-3 py-1 text-xs font-bold text-black">New</span>}
               </div>
               {hasManyImages && (
                 <>
@@ -271,7 +273,7 @@ export default function ProductPage() {
               {relatedProducts.map((p) => {
                 const pInCart = isInCart(p.id);
                 return (
-                  <div key={p.id} className="group overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
+                  <div key={p.id} className="ny-snowcap group overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
                     <Link href={`/catalog/${p.id}`}>
                       <div className="relative aspect-[4/3] overflow-hidden" style={{ background: "var(--bg-deeper)" }}>
                         <Image src={p.images[0]} alt={p.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
@@ -297,7 +299,8 @@ export default function ProductPage() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+        <SnowDrift />
         <div className="mx-auto max-w-[1200px]">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
             <div>

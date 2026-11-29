@@ -2,11 +2,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { GiftBow } from "@/components/newyear";
 
 export function MobileHeroCard() {
   return (
+    <div className="relative mt-12 lg:hidden">
+    <GiftBow className="ny-gift--compact" />
     <div
-      className="relative mt-8 overflow-hidden rounded-3xl border lg:hidden"
+      className="relative overflow-hidden rounded-3xl border"
       style={{
         borderColor: "rgba(0, 255, 153, 0.25)",
         background: "var(--bg-elevated)",
@@ -59,6 +62,7 @@ export function MobileHeroCard() {
           Открыть каталог <ChevronRight size={18} />
         </Link>
       </div>
+    </div>
     </div>
   );
 }

@@ -28,6 +28,7 @@ const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m
 import { BackButton } from "@/components/BackButton";
 import { CategoryTabs } from "@/components/CategoryTabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories, subcategories } from "@/data/categories";
 import { type Product } from "@/data/products";
 import { products as localProducts } from "@/data/products";
@@ -62,7 +63,7 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
   if (view === "list") {
     return (
       <motion.div variants={fadeUp}>
-        <Link href={`/catalog/${product.id}`} className="flex gap-5 rounded-2xl border p-4 transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
+        <Link href={`/catalog/${product.id}`} className="ny-snowcap flex gap-5 rounded-2xl border p-4 transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
           <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl" style={{ background: "var(--bg-deeper)" }}>
             <Image src={product.images[0]} alt={product.name} width={128} height={128} className="h-full w-full object-cover" />
           </div>
@@ -97,12 +98,12 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
 
   return (
     <motion.div variants={fadeUp}>
-      <Link href={`/catalog/${product.id}`} className="group flex flex-col overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
+      <Link href={`/catalog/${product.id}`} className="ny-snowcap group flex flex-col overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
         <div className="relative aspect-[4/3] overflow-hidden" style={{ background: "var(--bg-deeper)" }}>
           <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
           <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-            {product.oldPrice && <span className="rounded-full bg-[#00FF99] px-2.5 py-0.5 text-[11px] font-bold text-black">Скидка</span>}
-            {product.isNew && <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-black">New</span>}
+            {product.oldPrice && <span className="ny-bauble ny-bauble--red rounded-full bg-[#00FF99] px-2.5 py-0.5 text-[11px] font-bold text-black">Скидка</span>}
+            {product.isNew && <span className="ny-bauble ny-bauble--gold rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-black">New</span>}
           </div>
           <div className={`absolute right-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${product.status === "В наличии" ? "border-[#00FF99]/30 bg-[#00FF99]/15 text-[#00FF99]" : "border-orange-400/30 bg-orange-500/15 text-orange-300"}`}>{product.status}</div>
         </div>
@@ -320,8 +321,8 @@ function CatalogContent() {
 
       <header className="fixed left-0 top-0 z-50 w-full border-b md:backdrop-blur-xl" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority />
+          <Link href="/" className="relative flex items-center gap-2">
+            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
           </Link>
           <div className="relative flex max-w-lg flex-1">
             <div className="flex h-10 w-full items-center rounded-xl border px-4 transition focus-within:border-[#00FF99]/50" style={{ borderColor: "var(--border)", background: "var(--bg-soft)" }}>
@@ -339,6 +340,7 @@ function CatalogContent() {
             </button>
           </div>
         </div>
+        <Garland />
       </header>
 
       <div className="mx-auto max-w-[1400px] px-5 pt-24 pb-16" style={{ paddingTop: "calc(env(safe-area-inset-top) + 6rem)" }}>
@@ -473,7 +475,8 @@ function CatalogContent() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
+        <SnowDrift />
         <div className="mx-auto max-w-[1400px]">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
             <div>

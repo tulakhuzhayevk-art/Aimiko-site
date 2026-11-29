@@ -182,3 +182,464 @@ html.light body {
     transparent 70%
   );
 }
+/* ═══════════════════════════════════════════════
+   НОВОГОДНИЙ СЛОЙ 2027
+   Компоненты: src/components/newyear. Чтобы убрать —
+   удалить этот блок, папку и импорты из неё.
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --ny-red: #E8324A;
+  --ny-gold: #FFC94D;
+  --ny-ice: #8FE3FF;
+  --ny-snow: #F2F7FC;
+}
+
+/* Фон: к зелёному свечению добавляются тёплые праздничные отсветы */
+html:not(.light) body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 255, 153, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 35% at 8% 35%, rgba(232, 50, 74, 0.07), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 95% 65%, rgba(255, 201, 77, 0.05), transparent 70%),
+    var(--bg) !important;
+  background-attachment: fixed !important;
+}
+
+/* ─── Снегопад ─── */
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* ─── Гирлянда под шапкой ─── */
+.ny-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ny-garland__seg {
+  position: relative;
+  flex: 0 0 48px;
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='26'%3E%3Cpath d='M0 1 Q24 15 48 1' fill='none' stroke='%23384a42' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat;
+}
+.light .ny-garland__seg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='26'%3E%3Cpath d='M0 1 Q24 15 48 1' fill='none' stroke='%2393a39b' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+.ny-garland__bulb {
+  --bulb: #00FF99;
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--bulb) 70%, transparent);
+  animation: ny-twinkle 2.4s ease-in-out infinite;
+}
+.ny-garland__bulb::before {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: -3px;
+  width: 5px;
+  height: 4px;
+  border-radius: 1px;
+  background: #4b5a53;
+}
+.ny-garland__seg:nth-child(odd) .ny-garland__bulb { transform: rotate(-8deg); }
+.ny-garland__seg:nth-child(even) .ny-garland__bulb { transform: rotate(8deg); }
+.ny-garland__seg:nth-child(4n+2) .ny-garland__bulb { --bulb: var(--ny-red); animation-delay: -0.6s; }
+.ny-garland__seg:nth-child(4n+3) .ny-garland__bulb { --bulb: var(--ny-gold); animation-delay: -1.2s; }
+.ny-garland__seg:nth-child(4n+4) .ny-garland__bulb { --bulb: var(--ny-ice); animation-delay: -1.8s; }
+.light .ny-garland__bulb { --bulb: #059669; }
+.light .ny-garland__seg:nth-child(4n+3) .ny-garland__bulb { --bulb: #F2A900; }
+.light .ny-garland__seg:nth-child(4n+4) .ny-garland__bulb { --bulb: #2BB3E0; }
+
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; box-shadow: none; }
+}
+
+/* ─── Сугроб над футером ─── */
+.ny-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 46px;
+  pointer-events: none;
+}
+.ny-drift svg { display: block; }
+.ny-drift__back { fill: var(--ny-snow); }
+.ny-drift__front { fill: var(--bg-deeper); }
+.light .ny-drift__back { fill: #ffffff; }
+
+/* ─── Подарочная лента и бант ─── */
+.ny-gift {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.ny-gift__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 60%;
+  width: 16px;
+  background: linear-gradient(90deg, #B81E33 0 2px, var(--ny-red) 2px 14px, #B81E33 14px);
+  box-shadow: 0 0 0 1px rgba(255, 201, 77, 0.35);
+}
+.ny-gift__bow {
+  position: absolute;
+  top: -46px;
+  left: calc(60% + 8px);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+.ny-gift--compact .ny-gift__bow { width: 88px; height: 59px; top: -34px; }
+
+/* ─── Ёлочные шары ─── */
+.ny-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ny-ornament {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: ny-swing 4.5s ease-in-out infinite alternate;
+}
+.ny-ornament__thread {
+  width: 1px;
+  background: linear-gradient(rgba(255, 201, 77, 0.2), rgba(255, 201, 77, 0.7));
+}
+.ny-ornament__cap {
+  width: 9px;
+  height: 7px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(#e9d39a, #a98b45);
+}
+.ny-ornament__ball {
+  --ball: var(--ny-red);
+  margin-top: -1px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.75) 0 6%, var(--ball) 36%, color-mix(in srgb, var(--ball) 55%, #000) 100%);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--ball) 35%, transparent);
+}
+@keyframes ny-swing {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@media (max-width: 767px) {
+  .ny-ornament:nth-child(-n+2) { display: none; }
+}
+
+/* ─── Колпак на логотипе ─── */
+.ny-hat {
+  position: absolute;
+  left: 4%;
+  top: -22%;
+  width: 24%;
+  height: auto;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* ─── Поздравление в hero ─── */
+.ny-greeting {
+  border: 1px solid rgba(255, 201, 77, 0.35);
+  background: linear-gradient(90deg, rgba(232, 50, 74, 0.16), rgba(255, 201, 77, 0.12));
+  color: #FFD98A;
+}
+.light .ny-greeting {
+  border-color: rgba(184, 30, 51, 0.3);
+  background: linear-gradient(90deg, rgba(232, 50, 74, 0.1), rgba(242, 169, 0, 0.1));
+  color: #A3182B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-garland__bulb,
+  .ny-ornament { animation: none; }
+}
+
+/* На мобильной карточке лента идёт только по фото (4:3), не перекрывая кнопку */
+.ny-gift--compact { container-type: inline-size; }
+.ny-gift--compact .ny-gift__band { bottom: auto; height: 75cqw; }
+
+/* ═══ Пакет 1: живые эффекты ═══ */
+
+/* Волна огней по гирлянде после добавления в корзину */
+.ny-garland--wave .ny-garland__bulb {
+  animation: ny-wave 0.9s ease-out both, ny-twinkle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 22ms), calc(1.6s + var(--i) * 22ms);
+}
+@keyframes ny-wave {
+  0% { opacity: 0.25; box-shadow: none; }
+  35% { opacity: 1; box-shadow: 0 0 14px 6px color-mix(in srgb, var(--bulb) 85%, transparent); filter: brightness(1.6); }
+  100% { opacity: 1; }
+}
+
+/* Снежинки из точки клика */
+.ny-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+.ny-burst span {
+  position: absolute;
+  color: #DFF6FF;
+  text-shadow: 0 0 6px rgba(143, 227, 255, 0.9);
+  transform: translate(-50%, -50%);
+  animation: ny-burst 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.light .ny-burst span { color: #3BA9D6; text-shadow: none; }
+@keyframes ny-burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(1) rotate(var(--rot)); }
+}
+
+/* Счётчик в поздравлении: цифры не прыгают */
+.ny-countdown {
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+.light .ny-countdown { color: #7A1020; }
+
+/* Иней: поле поиска в шапке */
+header div:has(> input[type="text"]) {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cg stroke='%23cfeeff' stroke-width='1' stroke-linecap='round' opacity='.55' fill='none'%3E%3Cpath d='M1 1L16 7M1 1L9 14M1 1L24 3M5 3L6 7M10 5L12 1M14 6L15 10M4 7L1 11'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cg stroke='%23cfeeff' stroke-width='1' stroke-linecap='round' opacity='.55' fill='none'%3E%3Cpath d='M33 21L18 15M33 21L25 8M33 21L10 19M29 19L28 15M24 17L22 21M20 16L19 12M30 15L33 11'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right bottom;
+  box-shadow: inset 0 0 12px rgba(143, 227, 255, 0.12);
+}
+.light header div:has(> input[type="text"]) {
+  box-shadow: inset 0 0 12px rgba(43, 179, 224, 0.12);
+}
+
+/* Иней на зелёных кнопках при наведении */
+a.bg-\[\#00FF99\]:hover,
+button.bg-\[\#00FF99\]:hover {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cg stroke='%23ffffff' stroke-width='1.2' stroke-linecap='round' opacity='.8' fill='none'%3E%3Cpath d='M1 1L16 7M1 1L9 14M1 1L24 3M5 3L6 7M10 5L12 1M14 6L15 10'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cg stroke='%23ffffff' stroke-width='1.2' stroke-linecap='round' opacity='.8' fill='none'%3E%3Cpath d='M33 21L18 15M33 21L25 8M33 21L10 19M29 19L28 15M24 17L22 21'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right bottom;
+}
+
+/* Сугроб внизу экрана, растёт при прокрутке */
+.ny-scroll-drift {
+  --drift: 0;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  height: 34px;
+  pointer-events: none;
+  transform-origin: bottom;
+  transform: scaleY(calc(0.15 + var(--drift) * 0.85));
+  opacity: calc(0.35 + var(--drift) * 0.65);
+}
+.ny-scroll-drift svg { display: block; }
+.ny-scroll-drift path {
+  fill: var(--ny-snow);
+  filter: drop-shadow(0 -2px 6px rgba(143, 227, 255, 0.35));
+}
+.light .ny-scroll-drift path { fill: #ffffff; filter: drop-shadow(0 -2px 6px rgba(60, 110, 150, 0.25)); }
+@media (max-width: 767px) { .ny-scroll-drift { height: 22px; } }
+
+/* ═══ Пакет 2: карточки, игрушки, корзина, заставка ═══ */
+
+/* Снежная шапка на верхнем крае карточки */
+.ny-snowcap { position: relative; }
+.ny-snowcap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  height: 13px;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='13'%3E%3Cpath d='M0 0H96V5C90 5 88 11 80 10C72 9 72 4 62 5C52 6 52 12 42 11C32 10 34 5 24 5C14 5 14 10 6 9C3 9 0 7 0 6Z' fill='%23F2F7FC'/%3E%3C/svg%3E") repeat-x;
+  background-size: 96px 13px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+.light .ny-snowcap::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='13'%3E%3Cpath d='M0 0H96V5C90 5 88 11 80 10C72 9 72 4 62 5C52 6 52 12 42 11C32 10 34 5 24 5C14 5 14 10 6 9C3 9 0 7 0 6Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 2px rgba(40, 80, 110, 0.18));
+}
+
+/* Бейджи «Скидка» и «New» — ёлочные игрушки */
+html .ny-bauble {
+  position: relative;
+  margin-top: 7px;
+  border: 0;
+  color: #fff !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+html .ny-bauble.ny-bauble--red {
+  background: radial-gradient(circle at 28% 25%, #ff8a99 0 12%, #E8324A 45%, #9c1428 100%) !important;
+}
+html .ny-bauble.ny-bauble--gold {
+  color: #3d2a00 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: radial-gradient(circle at 28% 25%, #fff3c4 0 12%, #FFC94D 45%, #b8860b 100%) !important;
+}
+html .ny-bauble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 10px;
+  height: 6px;
+  margin-left: -5px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(#f1dfa6, #a98b45);
+}
+html .ny-bauble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border: 1.5px solid #d9c07a;
+  border-radius: 50%;
+}
+
+/* Корзина-подарок: лента под заголовком и бант на иконке */
+.ny-cart-head {
+  position: relative;
+  border-bottom: 0 !important;
+}
+.ny-cart-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: linear-gradient(#ffd98a 0 1px, var(--ny-red) 1px 5px, #ffd98a 5px);
+}
+.ny-cart-head > div > div:first-child {
+  position: relative;
+  background: rgba(232, 50, 74, 0.14) !important;
+  color: var(--ny-red) !important;
+}
+.ny-cart-head > div > div:first-child::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: -5px;
+  width: 24px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M60 40C40 10 8 8 10 30C12 50 42 48 60 40Z' fill='%23E8324A'/%3E%3Cpath d='M60 40C80 10 112 8 110 30C108 50 78 48 60 40Z' fill='%23E8324A'/%3E%3Ccircle cx='60' cy='40' r='10' fill='%23FF4D63'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.ny-gift-illustration { display: block; }
+.ny-gift-illustration__flakes { animation: ny-twinkle 2.6s ease-in-out infinite; }
+
+/* Новогодняя заставка */
+.ny-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0, 255, 153, 0.16), transparent 40%),
+    radial-gradient(circle at 30% 70%, rgba(232, 50, 74, 0.1), transparent 40%),
+    #040806;
+  animation: ny-pl-out 0.45s ease-in 1.35s forwards;
+}
+html.ny-pl-seen .ny-preloader { display: none; }
+.ny-preloader__flake {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  animation: ny-pl-spin 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+.ny-preloader__flake span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 50%;
+  margin-left: -1px;
+  transform-origin: bottom center;
+  background: linear-gradient(#00FF99, #8FE3FF);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(0, 255, 153, 0.7);
+}
+.ny-preloader__flake span::before,
+.ny-preloader__flake span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  width: 2px;
+  height: 14px;
+  background: inherit;
+  border-radius: 2px;
+  transform-origin: bottom center;
+}
+.ny-preloader__flake span::before { transform: rotate(-40deg); }
+.ny-preloader__flake span::after { transform: rotate(40deg); }
+.ny-preloader__logo {
+  position: relative;
+  animation: ny-pl-rise 0.6s ease-out 0.2s both;
+}
+.ny-preloader__logo img { display: block; height: 46px; width: auto; }
+.ny-preloader__logo .ny-hat { animation: ny-pl-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.55s both; }
+.ny-preloader__text {
+  margin: 0;
+  font-weight: 700;
+  color: #FFD98A;
+  letter-spacing: 0.02em;
+  animation: ny-pl-rise 0.6s ease-out 0.45s both;
+}
+@keyframes ny-pl-out { to { opacity: 0; visibility: hidden; } }
+@keyframes ny-pl-spin {
+  from { opacity: 0; transform: scale(0.3) rotate(-120deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes ny-pl-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ny-pl-drop {
+  from { opacity: 0; transform: translateY(-24px) rotate(-14deg); }
+  to { opacity: 1; transform: rotate(-14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-preloader { display: none; }
+  .ny-garland--wave .ny-garland__bulb,
+  .ny-gift-illustration__flakes { animation: none; }
+}
