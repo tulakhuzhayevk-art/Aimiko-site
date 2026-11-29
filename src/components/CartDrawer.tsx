@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { formatPrice, pluralItems, useCart } from "@/lib/cart-context";
 import { GiftIllustration } from "@/components/newyear";
+import { reachGoal } from "@/lib/metrika";
 
 const FREE_DELIVERY_THRESHOLD = 50000;
 
@@ -105,6 +106,9 @@ ${orderMessage}`,
       alert("Не получилось отправить заказ. Попробуйте WhatsApp.");
       return;
     }
+
+    // Метрика: цель «Заказ» с суммой (личные данные клиента не передаются)
+    reachGoal("order", { order_price: totalPrice, currency: "RUB" });
 
     setOrderSuccess(true);
     setShowCheckoutOptions(false);
@@ -515,7 +519,7 @@ ${orderMessage}`,
                   )}
 
                   {!orderSuccess && showCheckoutOptions && (
-                    <div className="mt-3 flex max-h-[42vh] flex-col overflow-hidden rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+                    <div className="ym-hide-content mt-3 flex max-h-[42vh] flex-col overflow-hidden rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
                       <div className="grid gap-2 overflow-y-auto p-3">
                         <input
                           value={customerName}

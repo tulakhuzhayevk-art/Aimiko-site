@@ -3,6 +3,8 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Toaster } from "sonner";
 import { NewYearPreloader, ScrollDrift, Snowfall, newYearHeadScript } from "@/components/newyear";
+import { YandexMetrika } from "@/components/analytics/YandexMetrika";
+import { CookieNotice } from "@/components/analytics/CookieNotice";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aimiko.ru"),
@@ -56,7 +58,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: newYearHeadScript }} />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <YandexMetrika />
+          <CookieNotice />
+        </Providers>
         <Snowfall />
         <ScrollDrift />
         <NewYearPreloader />
