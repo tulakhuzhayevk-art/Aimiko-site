@@ -5,7 +5,22 @@ import { Toaster } from "sonner";
 import { NewYearPreloader, ScrollDrift, Snowfall, newYearHeadScript } from "@/components/newyear";
 
 export const metadata: Metadata = {
-  title: "Aimiko — Оптовые цены на электротранспорт",
+  metadataBase: new URL("https://aimiko.ru"),
+  title: {
+    default: "Aimiko — Оптовые цены на электротранспорт",
+    template: "%s | Aimiko",
+  },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Aimiko",
+    locale: "ru_RU",
+    url: "/",
+    title: "Aimiko — Оптовые цены на электротранспорт",
+    description:
+      "Электровелосипеды, электросамокаты, аккумуляторы EVE, DMEGC, BMS DALY. Опт и розница. Самовывоз в Москве, доставка по России и СНГ.",
+    images: [{ url: "/hero-poster.jpg", alt: "Aimiko M1 Pro" }],
+  },
   description:
     "Электровелосипеды, электросамокаты, аккумуляторы EVE, DMEGC, BMC DALY. Опт и розница. Самовывоз в Москве, доставка по России и СНГ.",
   icons: {
