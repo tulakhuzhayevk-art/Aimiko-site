@@ -42,7 +42,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { categories, type Category } from "@/data/categories";
 import { type Product } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
-import { useCart } from "@/lib/cart-context";
+import { pluralItems, useCart } from "@/lib/cart-context";
 import { Countdown, Garland, GiftBow, LogoHat, Ornaments, SnowDrift } from "@/components/newyear";
 
 /* ───── YouTube SVG icon (lucide не экспортирует Youtube в новых версиях) ───── */
@@ -157,7 +157,12 @@ const categoryIcons = { Bike, Zap, BatteryCharging, Wrench } as const;
           </p>
           <div className="mt-4 flex items-center justify-between">
             <span className="text-sm" style={{ color: "var(--text-faint)" }}>
-              {category.count} товаров
+              {/* Пока товары грузятся из Sanity, не показываем «0 товаров» */}
+              {category.count > 0 ? (
+                `${category.count} ${pluralItems(category.count)}`
+              ) : (
+                <span className="inline-block h-3 w-16 animate-pulse rounded" style={{ background: "var(--surface-hover)" }} aria-label="Загрузка" />
+              )}
             </span>
             <ChevronRight
               size={20}
