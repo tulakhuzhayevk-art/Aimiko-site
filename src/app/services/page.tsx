@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { getServices, type Service } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
@@ -36,7 +37,7 @@ export default function ServicesPage() {
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5">
           <Link href="/" className="relative flex items-center gap-2">
-            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
+            <BrandLogo className="h-6 md:h-7" /><LogoHat />
           </Link>
           <nav className="hidden items-center gap-6 text-sm md:flex" style={{ color: "var(--text-muted)" }}>
             <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>

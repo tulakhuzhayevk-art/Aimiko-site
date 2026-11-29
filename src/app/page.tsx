@@ -39,6 +39,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandLogo";
+import { PriceLine, ProductBadge, StockLine, wholesaleText } from "@/components/ProductBits";
 import { categories, type Category } from "@/data/categories";
 import { type Product } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
@@ -189,16 +191,16 @@ function ProductCard({ product }: { product: Product }) {
     setImageIndex((c) => (c - 1 + product.images.length) % product.images.length);
 
   return (
-    <Link href={`/catalog/${product.id}`} className="block">
+    <Link href={`/catalog/${product.id}`} className="block h-full">
     <motion.div
       variants={fadeUp}
       whileHover={{ y: -8 }}
-      className="ny-snowcap group flex flex-col overflow-hidden rounded-[28px] border shadow-xl shadow-black/20 transition cursor-pointer"
+      className="ny-snowcap group flex h-full flex-col overflow-hidden rounded-[22px] border shadow-xl shadow-black/20 transition cursor-pointer md:rounded-[28px]"
       style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}
     >
-      {/* Image area */}
+      {/* Image area: на телефоне квадрат — фото крупнее */}
       <div
-        className="relative aspect-[4/3] overflow-hidden"
+        className="relative aspect-square overflow-hidden md:aspect-[4/3]"
         style={{ background: "var(--bg-deeper)" }}
       >
         <AnimatePresence mode="wait">
@@ -214,29 +216,9 @@ function ProductCard({ product }: { product: Product }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Badges */}
-        <div className="absolute left-4 top-4 flex flex-col gap-2">
-          {product.oldPrice && (
-            <span className="ny-bauble ny-bauble--red rounded-full bg-[#00FF99] px-3 py-1 text-xs font-bold text-black">
-              Скидка
-            </span>
-          )}
-          {product.isNew && (
-            <span className="ny-bauble ny-bauble--gold rounded-full bg-white px-3 py-1 text-xs font-bold text-black">
-              New
-            </span>
-          )}
-        </div>
-
-        {/* Status */}
-        <div
-          className={`absolute right-4 top-4 rounded-full border px-3 py-1 text-xs font-semibold ${
-            product.status === "В наличии"
-              ? "border-[#00FF99]/50 bg-black/60 text-[#00FF99] backdrop-blur-sm"
-              : "border-orange-400/30 bg-orange-500/15 text-orange-300"
-          }`}
-        >
-          {product.status}
+        {/* Один бейдж: скидка в процентах или New. Наличие — под названием */}
+        <div className="absolute left-2.5 top-3 md:left-4 md:top-4">
+          <ProductBadge product={product} />
         </div>
 
         {/* Image nav */}
@@ -256,7 +238,7 @@ function ProductCard({ product }: { product: Product }) {
             >
               <ChevronRight size={18} />
             </button>
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
+            <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 md:bottom-4 md:gap-2">
               {product.images.map((image, index) => (
                 <button
                   key={image}
@@ -279,9 +261,10 @@ function ProductCard({ product }: { product: Product }) {
         <p className="hidden text-sm md:block" style={{ color: "var(--text-faint)" }}>
           {product.category}
         </p>
-        <h4 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold md:min-h-[3.5rem] md:text-xl">{product.name}</h4>
+        <h4 className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight md:mt-1 md:min-h-[3.5rem] md:text-xl md:leading-snug">{product.name}</h4>
+        <StockLine status={product.status} className="mt-1.5 md:mt-2" />
         <p
-                    className="mt-3 hidden line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed md:block"
+                    className="mt-3 hidden min-h-[2.5rem] text-sm leading-relaxed md:line-clamp-2"
           style={{ color: "var(--text-muted)" }}
         >
           {product.description}
@@ -299,37 +282,27 @@ function ProductCard({ product }: { product: Product }) {
           ))}
         </div>
 
-        <div className="mt-auto pt-7">
-          <p className="text-sm" style={{ color: "var(--text-faint)" }}>
-            Розничная цена
+        <div className="mt-auto pt-3 md:pt-7">
+          <PriceLine product={product} size="lg" />
+          {/* Телефон: опт одной строкой */}
+          <p className="mt-1 text-xs md:hidden" style={{ color: "var(--text-faint)" }}>
+            Опт: <span className="font-semibold text-[#00FF99]">{wholesaleText(product)}</span>
           </p>
-          <div className="mt-1 flex items-end gap-3">
-            <p className="text-2xl font-black text-[#00FF99] md:text-3xl">
-              {product.price}
-            </p>
-            {product.oldPrice && (
-              <p
-                className="mb-1 text-sm line-through"
-                style={{ color: "var(--text-faint)" }}
-              >
-                {product.oldPrice}
-              </p>
-            )}
-          </div>
-          <div className="mt-3 rounded-2xl border border-[#00FF99]/20 bg-[#00FF99]/5 px-3 py-2 md:px-4 md:py-3">
+          {/* Десктоп: блок оптовой цены */}
+          <div className="mt-3 hidden rounded-2xl border border-[#00FF99]/20 bg-[#00FF99]/5 px-4 py-3 md:block">
             <p className="text-xs" style={{ color: "var(--text-faint)" }}>
               Оптовая цена
             </p>
             <p className="font-semibold text-[#00FF99]">
-              {product.wholesalePrice} • зависит от количества
+              {wholesaleText(product)} • зависит от количества
             </p>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-2 md:mt-6 md:grid-cols-2 md:gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-2 md:mt-6 md:grid-cols-2 md:gap-3">
         <button
             onClick={(e) => { e.stopPropagation(); e.preventDefault(); addItem(product); }}
-            className="h-12 rounded-xl bg-[#00FF99] font-semibold text-black transition hover:shadow-[0_0_35px_rgba(0,255,153,0.25)]"
+            className="h-10 rounded-xl bg-[#00FF99] text-sm font-semibold text-black transition hover:shadow-[0_0_35px_rgba(0,255,153,0.25)] md:h-12 md:text-base"
           >
             В корзину
           </button>
@@ -476,18 +449,11 @@ function ProductCard({ product }: { product: Product }) {
           background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)",
         }}
       >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-5 md:h-20">
           {/* Logo + Nav */}
           <div className="flex items-center gap-10">
             <a href="#top" className="relative flex items-center gap-2">
-              <Image
-                src="/logo.png"
-                alt="Aimiko"
-                width={120}
-                height={40}
-                className="h-10 w-auto object-contain"
-                priority
-              />
+              <BrandLogo className="h-7 md:h-8" />
               <LogoHat />
             </a>
             <nav
@@ -672,7 +638,7 @@ function ProductCard({ product }: { product: Product }) {
       </AnimatePresence>
 
       {/* ════════════ HERO ════════════ */}
-      <section id="top" className="relative px-5 pb-24 pt-[calc(env(safe-area-inset-top)+9.5rem)] lg:pt-40">
+      <section id="top" className="relative px-5 pb-24 pt-[calc(env(safe-area-inset-top)+7.75rem)] lg:pt-40">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
             <motion.div

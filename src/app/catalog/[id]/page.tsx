@@ -25,6 +25,8 @@ import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandLogo";
+import { formatRub } from "@/lib/price";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories } from "@/data/categories";
 import { products as localProducts } from "@/data/products";
@@ -114,7 +116,7 @@ export default function ProductPage() {
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5">
           <div className="flex items-center gap-4">
             <Link href="/" className="relative flex items-center gap-2">
-              <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
+              <BrandLogo className="h-6 md:h-7" /><LogoHat />
             </Link>
             <Link href="/catalog" className="hidden text-sm transition hover:text-[#00FF99] md:block" style={{ color: "var(--text-muted)" }}>← Каталог</Link>
           </div>
@@ -215,14 +217,14 @@ export default function ProductPage() {
               <div>
                 <p className="text-sm" style={{ color: "var(--text-faint)" }}>Оптовая цена</p>
                 <div className="mt-1 flex items-end gap-3">
-                  <span className="text-4xl font-black text-[#00FF99]">{product.wholesalePrice}</span>
+                  <span className="text-4xl font-black text-[#00FF99]">{product.wholesalePrice?.trim() ? formatRub(product.wholesalePrice) : "по запросу"}</span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs" style={{ color: "var(--text-faint)" }}>Розничная цена</p>
                 <div className="flex items-end gap-2 justify-end">
-                  <span className="font-bold" style={{ color: "var(--text-muted)" }}>{product.price}</span>
-                  {product.oldPrice && <span className="text-sm line-through" style={{ color: "var(--text-faint)" }}>{product.oldPrice}</span>}
+                  <span className="font-bold" style={{ color: "var(--text-muted)" }}>{formatRub(product.price)}</span>
+                  {product.oldPrice && <span className="text-sm line-through" style={{ color: "var(--text-faint)" }}>{formatRub(product.oldPrice)}</span>}
                 </div>
               </div>
             </div>
@@ -282,7 +284,7 @@ export default function ProductPage() {
                     <div className="p-4">
                       <p className="text-xs" style={{ color: "var(--text-faint)" }}>{p.category}</p>
                       <Link href={`/catalog/${p.id}`} className="mt-1 block font-bold transition hover:text-[#00FF99]">{p.name}</Link>
-                      <p className="mt-2 text-lg font-black text-[#00FF99]">{p.price}</p>
+                      <p className="mt-2 text-lg font-black text-[#00FF99]">{formatRub(p.price)}</p>
                       <button
                         onClick={() => addItem(p)}
                         className={`mt-3 h-9 w-full rounded-lg text-sm font-semibold transition ${pInCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black"}`}

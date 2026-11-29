@@ -28,6 +28,8 @@ const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m
 import { BackButton } from "@/components/BackButton";
 import { CategoryTabs } from "@/components/CategoryTabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandLogo";
+import { PriceLine, ProductBadge, StockLine } from "@/components/ProductBits";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories, subcategories } from "@/data/categories";
 import { type Product } from "@/data/products";
@@ -79,10 +81,7 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-end gap-2">
-                <span className="text-2xl font-black text-[#00FF99]">{product.price}</span>
-                {product.oldPrice && <span className="text-sm line-through" style={{ color: "var(--text-faint)" }}>{product.oldPrice}</span>}
-              </div>
+              <PriceLine product={product} size="lg" />
               <button onClick={handleAddToCart} className={`h-10 rounded-xl px-5 text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:shadow-[0_0_25px_rgba(0,255,153,0.2)]"}`}>
                 {inCart ? "✓ В корзине" : "В корзину"}
               </button>
@@ -97,29 +96,25 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
   }
 
   return (
-    <motion.div variants={fadeUp}>
-      <Link href={`/catalog/${product.id}`} className="ny-snowcap group flex flex-col overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
-        <div className="relative aspect-[4/3] overflow-hidden" style={{ background: "var(--bg-deeper)" }}>
+    <motion.div variants={fadeUp} className="h-full">
+      <Link href={`/catalog/${product.id}`} className="ny-snowcap group flex h-full flex-col overflow-hidden rounded-2xl border transition hover:border-[#00FF99]/40" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
+        <div className="relative aspect-square overflow-hidden md:aspect-[4/3]" style={{ background: "var(--bg-deeper)" }}>
           <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
-          <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-            {product.oldPrice && <span className="ny-bauble ny-bauble--red rounded-full bg-[#00FF99] px-2.5 py-0.5 text-[11px] font-bold text-black">Скидка</span>}
-            {product.isNew && <span className="ny-bauble ny-bauble--gold rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-black">New</span>}
+          <div className="absolute left-2.5 top-3 md:left-3">
+            <ProductBadge product={product} />
           </div>
-          <div className={`absolute right-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${product.status === "В наличии" ? "border-[#00FF99]/30 bg-[#00FF99]/15 text-[#00FF99]" : "border-orange-400/30 bg-orange-500/15 text-orange-300"}`}>{product.status}</div>
         </div>
-        <div className="flex flex-1 flex-col p-4">
-          <p className="text-xs" style={{ color: "var(--text-faint)" }}>{product.category}</p>
-          <h3 className="mt-1 font-bold leading-tight">{product.name}</h3>
-          <div className="mt-2 flex flex-wrap gap-1">
+        <div className="flex flex-1 flex-col p-3 md:p-4">
+          <p className="hidden text-xs md:block" style={{ color: "var(--text-faint)" }}>{product.category}</p>
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-tight md:mt-1 md:text-base">{product.name}</h3>
+          <StockLine status={product.status} className="mt-1.5" />
+          <div className="mt-2 hidden flex-wrap gap-1 md:flex">
             {product.shortSpecs.slice(0, 3).map((s) => (
               <span key={s} className="rounded-lg border px-2 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>{s}</span>
             ))}
           </div>
-          <div className="mt-auto pt-4">
-            <div className="flex items-end gap-2">
-              <span className="text-xl font-black text-[#00FF99]">{product.price}</span>
-              {product.oldPrice && <span className="text-xs line-through" style={{ color: "var(--text-faint)" }}>{product.oldPrice}</span>}
-            </div>
+          <div className="mt-auto pt-3 md:pt-4">
+            <PriceLine product={product} />
           </div>
           <button onClick={handleAddToCart} className={`mt-3 h-10 w-full rounded-xl text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:shadow-[0_0_25px_rgba(0,255,153,0.2)]"}`}>
             {inCart ? "✓ В корзине" : "В корзину"}
@@ -322,7 +317,7 @@ function CatalogContent() {
       <header className="fixed left-0 top-0 z-50 w-full border-b md:backdrop-blur-xl" style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--bg-deeper) 75%, transparent)", paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5">
           <Link href="/" className="relative flex items-center gap-2">
-            <Image src="/logo.png" alt="Aimiko" width={120} height={36} className="h-9 w-auto object-contain" priority /><LogoHat />
+            <BrandLogo className="h-6 md:h-7" /><LogoHat />
           </Link>
           <div className="relative flex max-w-lg flex-1">
             <div className="flex h-10 w-full items-center rounded-xl border px-4 transition focus-within:border-[#00FF99]/50" style={{ borderColor: "var(--border)", background: "var(--bg-soft)" }}>

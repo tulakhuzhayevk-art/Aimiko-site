@@ -33,7 +33,7 @@ export function NewYearPreloader() {
       </div>
       <div className="ny-preloader__logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" width={150} height={49} />
+        <img src="/logo-white.svg" alt="" width={200} height={40} />
         <LogoHat />
       </div>
       <p className="ny-preloader__text">С наступающим 2027!</p>

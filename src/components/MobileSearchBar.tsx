@@ -19,11 +19,11 @@ export function MobileSearchBar({
   const inputClass =
     "w-full bg-transparent px-3 text-sm outline-none";
   const wrapClass =
-    "flex h-11 w-full items-center rounded-2xl border " +
+    "flex h-10 w-full items-center rounded-xl border " +
     "px-4 transition focus-within:border-[#00FF99]/50";
   return (
     <div
-      className="md:hidden border-t px-4 py-2.5"
+      className="md:hidden border-t px-4 py-2"
       style={{ borderColor: "var(--border)" }}
     >
       <div
