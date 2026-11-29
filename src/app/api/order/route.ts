@@ -16,23 +16,16 @@ export async function POST(req: Request) {
     let orderNumber = "";
 
     if (crmUrl) {
-      const crmRes = await fetch(crmUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          name,
-          phone,
-          city,
-          address,
-          payment,
-          comment,
-          items,
-          total,
-        }),
-      });
-
-      const crmData = await crmRes.json().catch(() => null);
-      orderNumber = crmData?.orderNumber || "";
+      try {
+        const crmRes = await fetch(crmUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name, phone, city, address, payment, comment, items, total }),
+          signal: AbortSignal.timeout(5000),
+        });
+        const crmData = await crmRes.json().catch(() => null);
+        orderNumber = crmData?.orderNumber || "";
+      } catch {}
     }
 
     const telegramText = orderNumber
