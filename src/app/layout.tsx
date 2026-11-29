@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import Script from "next/script";
 import { Toaster } from "sonner";
-import { NewYearPreloader, ScrollDrift, Snowfall, preloaderSeenScript } from "@/components/newyear";
+import { NewYearPreloader, ScrollDrift, Snowfall, newYearHeadScript } from "@/components/newyear";
 
 export const metadata: Metadata = {
   title: "Aimiko — Оптовые цены на электротранспорт",
@@ -38,15 +37,14 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://cdn.sanity.io" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+        {/* Новогодний сезон: выполняется до отрисовки, чтобы ничего не мелькало */}
+        <script dangerouslySetInnerHTML={{ __html: newYearHeadScript }} />
       </head>
       <body>
         <Providers>{children}</Providers>
         <Snowfall />
         <ScrollDrift />
         <NewYearPreloader />
-        <Script id="ny-preloader-seen" strategy="beforeInteractive">
-          {preloaderSeenScript}
-        </Script>
         <Toaster position="bottom-center" theme="dark" richColors />
       </body>
     </html>

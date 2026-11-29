@@ -11,4 +11,4 @@ export { Countdown } from "./Countdown";
 export { ScrollDrift } from "./ScrollDrift";
 export { GiftIllustration } from "./GiftIllustration";
 export { NewYearPreloader } from "./NewYearPreloader";
-export { preloaderSeenScript } from "./preloader-script";
+export { isNewYearOver, newYearHeadScript } from "./preloader-script";

@@ -16,6 +16,8 @@ export function Snowfall() {
     const canvas = ref.current;
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Новогодний сезон закончился — снег не запускаем
+    if (document.documentElement.classList.contains("ny-off")) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 

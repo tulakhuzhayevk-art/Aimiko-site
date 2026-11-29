@@ -489,8 +489,8 @@ function ProductCard({ product }: { product: Product }) {
               className="hidden items-center gap-6 text-sm xl:flex"
               style={{ color: "var(--text-muted)" }}
             >
-             <a className="transition hover:text-[#00FF99]" href="/catalog">Каталог</a>
-             <a className="transition hover:text-[#00FF99]" href="/services">Услуги</a>
+             <Link className="transition hover:text-[#00FF99]" href="/catalog">Каталог</Link>
+             <Link className="transition hover:text-[#00FF99]" href="/services">Услуги</Link>
               <a className="transition hover:text-[#00FF99]" href="#categories">Категории</a>
               <a className="transition hover:text-[#00FF99]" href="#advantages">Преимущества</a>
               <a className="transition hover:text-[#00FF99]" href="#delivery">Доставка</a>
@@ -684,7 +684,7 @@ function ProductCard({ product }: { product: Product }) {
             </motion.div>
 
             <div className="lg:hidden">
-              <h1 className="text-4xl font-black leading-[1.05] tracking-tight">
+              <h1 className="text-[8.2vw] font-black leading-[1.05] tracking-tight sm:text-4xl">
                 Оптовые цены
                 <span className="mt-2 block text-[#00FF99]">
                   электровелосипеды Aimiko
@@ -725,12 +725,12 @@ function ProductCard({ product }: { product: Product }) {
             </div>
 
             <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
-              <a
+              <Link
                 href="/catalog"
                 className="flex h-14 items-center justify-center rounded-2xl bg-[#00FF99] px-8 font-bold text-black transition hover:scale-[1.04]"
               >
                 Открыть каталог
-              </a>
+              </Link>
               <a
                 href="https://wa.me/79882564919"
                 target="_blank"
@@ -1174,12 +1174,12 @@ function ProductCard({ product }: { product: Product }) {
                 задачу.
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
-                <a
+                <Link
                   href="/catalog"
                   className="flex h-14 items-center justify-center rounded-2xl bg-[#00FF99] px-8 font-bold text-black transition hover:scale-[1.04]"
                 >
                   Открыть каталог
-                </a>
+                </Link>
                 <a
                   href="https://wa.me/79882564919"
                   target="_blank"
@@ -1266,12 +1266,12 @@ function ProductCard({ product }: { product: Product }) {
                 className="mt-4 space-y-2 text-sm"
                 style={{ color: "var(--text-muted)" }}
               >
-                <a href="/catalog" className="block transition hover:text-[#00FF99]">
+                <Link href="/catalog" className="block transition hover:text-[#00FF99]">
                   Каталог
-                </a>
-                <a href="/services" className="block transition hover:text-[#00FF99]">
+                </Link>
+                <Link href="/services" className="block transition hover:text-[#00FF99]">
                   Услуги
-                </a>
+                </Link>
                 {categories.map((c) => (
                   <button
                     key={c.id}

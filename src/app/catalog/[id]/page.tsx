@@ -142,7 +142,7 @@ export default function ProductPage() {
 
         <motion.div initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.15 } } }} className="grid gap-8 lg:grid-cols-2">
           {/* Gallery */}
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="min-w-0">
             <div className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer" style={{ background: "var(--bg-deeper)" }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onClick={() => setLightboxOpen(true)}>
               {lightboxOpen && (
                 <ImageLightbox
@@ -169,9 +169,9 @@ export default function ProductPage() {
               )}
             </div>
             {hasManyImages && (
-              <div className="mt-4 flex gap-3">
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
                 {product.images.map((img: string, idx: number) => (
-                  <button key={img} onClick={() => setImageIndex(idx)} className={`h-20 w-20 overflow-hidden rounded-xl border-2 transition ${imageIndex === idx ? "border-[#00FF99]" : "border-transparent opacity-50 hover:opacity-100"}`} style={{ background: "var(--bg-deeper)" }}>
+                  <button key={img} onClick={() => setImageIndex(idx)} className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${imageIndex === idx ? "border-[#00FF99]" : "border-transparent opacity-50 hover:opacity-100"}`} style={{ background: "var(--bg-deeper)" }}>
                     <Image src={img} alt="" width={80} height={80} className="h-full w-full object-cover" />
                   </button>
                 ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
+import { isNewYearOver } from "./preloader-script";
 
 const SEGMENTS = 48;
 const FLAKES = ["❄", "❅", "❆", "✦"];
@@ -33,7 +34,7 @@ export function Garland() {
     prevTotal.current = totalItems;
     const p = lastPointer.current;
     // Реагируем только на действие пользователя, а не на загрузку корзины из localStorage
-    if (!grew || Date.now() - p.t > 1500) return;
+    if (!grew || Date.now() - p.t > 1500 || isNewYearOver()) return;
     setWaveKey((k) => k + 1);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) burst(p.x, p.y);
   }, [totalItems]);
