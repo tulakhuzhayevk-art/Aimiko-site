@@ -31,14 +31,18 @@ export function Snowfall() {
       color = document.documentElement.classList.contains("light") ? "120,150,180" : "235,245,255";
     };
 
+    // На телефоне снег не должен мешать читать цены и текст: реже, мельче, прозрачнее
+    let mobile = window.innerWidth < 768;
+    let lastW = 0;
+
     const make = (randomY: boolean): Flake => ({
       x: Math.random() * w,
       y: randomY ? Math.random() * h : -10,
-      r: 0.8 + Math.random() * 2.2,
+      r: mobile ? 0.6 + Math.random() * 1.2 : 0.8 + Math.random() * 2.2,
       vy: 0.35 + Math.random() * 0.9,
       sway: 0.3 + Math.random() * 0.8,
       phase: Math.random() * Math.PI * 2,
-      a: 0.35 + Math.random() * 0.5,
+      a: mobile ? 0.2 + Math.random() * 0.3 : 0.35 + Math.random() * 0.5,
     });
 
     const resize = () => {
@@ -50,7 +54,11 @@ export function Snowfall() {
       canvas.style.width = w + "px";
       canvas.style.height = h + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = w < 768 ? 40 : 90;
+      // На iPhone resize срабатывает при скрытии адресной строки — не пересоздаём снег, если ширина та же
+      if (w === lastW && flakes.length) return;
+      lastW = w;
+      mobile = w < 768;
+      const count = mobile ? 18 : 90;
       flakes = Array.from({ length: count }, () => make(true));
     };
 

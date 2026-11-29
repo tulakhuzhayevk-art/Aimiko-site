@@ -199,6 +199,10 @@ html.light body {
   }
 }
 
+/* ═══ Лента отзывов на телефоне: без полосы прокрутки ═══ */
+.reviews-scroll { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.reviews-scroll::-webkit-scrollbar { display: none; }
+
 /* ═══════════════════════════════════════════════
    НОВОГОДНИЙ СЛОЙ 2027
    Компоненты: src/components/newyear. Чтобы убрать —
@@ -482,7 +486,7 @@ html:not(.ny-off) button.bg-\[\#00FF99\]:hover {
   filter: drop-shadow(0 -2px 6px rgba(143, 227, 255, 0.35));
 }
 .light .ny-scroll-drift path { fill: #ffffff; filter: drop-shadow(0 -2px 6px rgba(60, 110, 150, 0.25)); }
-@media (max-width: 767px) { .ny-scroll-drift { height: 22px; } }
+@media (max-width: 767px) { .ny-scroll-drift { height: 14px; } }
 
 /* ═══ Пакет 2: карточки, игрушки, корзина, заставка ═══ */
 
@@ -684,3 +688,4 @@ html.ny-off .ny-burst {
   .ny-garland__bulb { top: 6px; width: 6px; height: 9px; margin-left: -3px; }
   .ny-garland__bulb::before { left: 1px; top: -2px; width: 4px; height: 3px; }
 }
+

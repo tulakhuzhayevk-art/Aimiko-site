@@ -966,12 +966,12 @@ function ProductCard({ product }: { product: Product }) {
               Рейтинг 4.9 на Яндекс.Картах.
             </p>
           </motion.div>
-          <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+          <div className="reviews-scroll -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
             {reviews.map((review) => (
               <motion.div
                 key={review.name}
                 variants={fadeUp}
-                className="rounded-3xl border p-4 md:p-7"
+                className="flex w-[80%] shrink-0 snap-start flex-col rounded-3xl border p-5 md:w-auto md:p-7"
                 style={{
                   borderColor: "var(--border)",
                   background: "var(--bg-elevated)",
@@ -987,13 +987,13 @@ function ProductCard({ product }: { product: Product }) {
                   ))}
                 </div>
                 <p
-                  className="mt-5 leading-relaxed"
+                  className="mb-5 mt-4 text-[15px] leading-relaxed md:mt-5 md:text-base"
                   style={{ color: "var(--text-muted)" }}
                 >
                   «{review.text}»
                 </p>
                 <div
-                  className="mt-6 border-t pt-5"
+                  className="mt-auto border-t pt-4 md:pt-5"
                   style={{ borderColor: "var(--border)" }}
                 >
                   <p className="font-semibold">{review.name}</p>
