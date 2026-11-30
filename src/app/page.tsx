@@ -40,7 +40,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { PriceLine, ProductBadge, StockLine, wholesaleText } from "@/components/ProductBits";
+import { formatRub } from "@/lib/price";
+import { plural } from "@/lib/plural";
 import { categories, type Category } from "@/data/categories";
 import { type Product } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
@@ -134,16 +137,12 @@ const categoryIcons = { Bike, Zap, BatteryCharging, Wrench } as const;
         variants={fadeUp}
         whileHover={{ y: -6 }}
         onClick={onClick}
-        className="ny-snowcap group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl border p-7 text-left transition"
+        className="ny-snowcap group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-[20px] border p-7 text-left transition"
         style={{
           borderColor: isActive ? "#00FF99" : "var(--border)",
           background: isActive ? "var(--accent-soft)" : "var(--bg-elevated)",
         }}
       >
-        <div
-          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
-          style={{ background: "var(--accent)" }}
-        />
         <div className="relative">
           <div
             className="flex h-14 w-14 items-center justify-center rounded-2xl transition group-hover:scale-110"
@@ -195,7 +194,7 @@ function ProductCard({ product }: { product: Product }) {
     <motion.div
       variants={fadeUp}
       whileHover={{ y: -8 }}
-      className="ny-snowcap group flex h-full flex-col overflow-hidden rounded-[22px] border shadow-xl shadow-black/20 transition cursor-pointer md:rounded-[28px]"
+      className="ny-snowcap group flex h-full flex-col overflow-hidden rounded-[20px] border shadow-xl shadow-black/20 transition cursor-pointer"
       style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}
     >
       {/* Image area: на телефоне квадрат — фото крупнее */}
@@ -227,6 +226,7 @@ function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); e.preventDefault(); prevImage(); }}
+              aria-label="Предыдущее фото"
               className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 opacity-0 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black group-hover:opacity-100"
             >
               <ChevronLeft size={18} />
@@ -234,6 +234,7 @@ function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); e.preventDefault(); nextImage(); }}
+              aria-label="Следующее фото"
               className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 opacity-0 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black group-hover:opacity-100"
             >
               <ChevronRight size={18} />
@@ -244,7 +245,8 @@ function ProductCard({ product }: { product: Product }) {
                   key={image}
                   type="button"
                   onClick={(e) => { e.stopPropagation(); e.preventDefault(); setImageIndex(index); }}
-                  className={`h-2 rounded-full transition ${
+                  aria-label={`Фото ${index + 1}`}
+                  className={`relative h-2 rounded-full transition before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] ${
                     imageIndex === index
                       ? "w-6 bg-[#00FF99]"
                       : "w-2 bg-white/35 hover:bg-white/70"
@@ -302,7 +304,7 @@ function ProductCard({ product }: { product: Product }) {
         <div className="mt-3 grid grid-cols-1 gap-2 md:mt-6 md:grid-cols-2 md:gap-3">
         <button
             onClick={(e) => { e.stopPropagation(); e.preventDefault(); addItem(product); }}
-            className="h-10 rounded-xl bg-[#00FF99] text-sm font-semibold text-black transition hover:shadow-[0_0_35px_rgba(0,255,153,0.25)] md:h-12 md:text-base"
+            className="h-10 rounded-xl bg-[#00FF99] text-sm font-semibold text-black transition hover:brightness-110 md:h-12 md:text-base"
           >
             В корзину
           </button>
@@ -350,6 +352,8 @@ function ProductCard({ product }: { product: Product }) {
     const [heroVideoKey, setHeroVideoKey] = useState(0);
     const [isDesktop, setIsDesktop] = useState(false);
     const { totalItems, openCart } = useCart();
+    // Хит в первом экране — живые данные из Sanity, а не цифры, вписанные вручную
+    const heroProduct = products.find((p) => p.id === "aimiko-m1-pro");
   
     useEffect(() => {
       getProducts().then((data) => {
@@ -435,11 +439,6 @@ function ProductCard({ product }: { product: Product }) {
       style={{ background: "var(--bg)", color: "var(--text)" }}
     >
       <CartDrawer />
-      {/* Background glow */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute left-1/2 top-0 hidden h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#00FF99]/10 blur-[120px] md:block" />
-        <div className="absolute bottom-20 right-0 hidden h-[420px] w-[420px] rounded-full bg-[#00FF99]/5 blur-[140px] md:block" />
-      </div>
 
       {/* ════════════ HEADER ════════════ */}
       <header
@@ -544,6 +543,7 @@ function ProductCard({ product }: { product: Product }) {
             </button>
             <button
               onClick={() => setMobileMenuOpen(true)}
+              aria-label="Открыть меню"
               className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00FF99] text-black xl:hidden"
             >
               <Menu size={18} />
@@ -667,7 +667,7 @@ function ProductCard({ product }: { product: Product }) {
               >
                 Собственный бренд • прямые поставки • самовывоз в Москве
               </p>
-              <MobileHeroCard />
+              <MobileHeroCard product={heroProduct} />
             </div>
 
             <div className="hidden lg:block">
@@ -746,10 +746,10 @@ function ProductCard({ product }: { product: Product }) {
             transition={{ duration: 0.9, ease: "easeOut" }}
             className="relative hidden lg:block"
           >
-            <div className="absolute -inset-10 bg-[#00FF99]/20 blur-[120px]" />
             <GiftBow />
-            <div
-              className="relative overflow-hidden rounded-[32px] border shadow-2xl shadow-black"
+            <Link
+              href="/catalog/aimiko-m1-pro"
+              className="relative block overflow-hidden rounded-[20px] border shadow-2xl shadow-black/40"
               style={{
                 borderColor: "var(--border)",
                 background: "var(--bg-elevated)",
@@ -759,15 +759,20 @@ function ProductCard({ product }: { product: Product }) {
                 className="aspect-[4/3] overflow-hidden"
                 style={{ background: "var(--bg-deeper)" }}
               >
-                <video
-                  key={heroVideoKey}
-                  src="/hero.mp4"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
+                {/* Видео (2 МБ) грузим только на десктопе — на телефоне этот блок скрыт */}
+                {isDesktop ? (
+                  <video
+                    key={heroVideoKey}
+                    src="/hero.mp4"
+                    poster="/hero-poster.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    className="h-full w-full object-cover"
+                  />
+                ) : null}
               </div>
               <div
                 className="border-t p-7"
@@ -790,13 +795,14 @@ function ProductCard({ product }: { product: Product }) {
                     >
                       от
                     </p>
-                    <p className="text-3xl font-black text-[#00FF99]">
-                      52 000 ₽
+                    <p className="text-3xl font-black tabular-nums text-[#00FF99]">
+                      {/* Цена из Sanity, а не вписанная вручную */}
+                      {heroProduct ? formatRub(heroProduct.price) : <span className="inline-block h-7 w-32 animate-pulse rounded align-middle" style={{ background: "var(--surface-hover)" }} />}
                     </p>
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
           </motion.div>
         </div>
       </section>
@@ -827,7 +833,7 @@ function ProductCard({ product }: { product: Product }) {
                   key={item.title}
                   variants={fadeUp}
                   whileHover={{ y: -6 }}
-                  className="rounded-3xl border p-7 transition hover:border-[#00FF99]/40"
+                  className="rounded-[20px] border p-7 transition hover:border-[#00FF99]/40"
                   style={{
                     borderColor: "var(--border)",
                     background: "var(--bg-elevated)",
@@ -936,7 +942,7 @@ function ProductCard({ product }: { product: Product }) {
             </motion.div>
           ) : (
             <div
-              className="rounded-[28px] border p-10 text-center"
+              className="rounded-[20px] border p-10 text-center"
               style={{
                 borderColor: "var(--border)",
                 background: "var(--surface)",
@@ -971,7 +977,7 @@ function ProductCard({ product }: { product: Product }) {
               <motion.div
                 key={review.name}
                 variants={fadeUp}
-                className="flex w-[80%] shrink-0 snap-start flex-col rounded-3xl border p-5 md:w-auto md:p-7"
+                className="flex w-[80%] shrink-0 snap-start flex-col rounded-[20px] border p-5 md:w-auto md:p-7"
                 style={{
                   borderColor: "var(--border)",
                   background: "var(--bg-elevated)",
@@ -1016,7 +1022,7 @@ function ProductCard({ product }: { product: Product }) {
         className="px-5 pb-24"
       >
         <div
-          className="mx-auto max-w-5xl rounded-[32px] border p-10 lg:p-14"
+          className="mx-auto max-w-5xl rounded-[20px] border p-10 lg:p-14"
           style={{
             borderColor: "var(--border)",
             background: "var(--bg-elevated)",
@@ -1044,7 +1050,7 @@ function ProductCard({ product }: { product: Product }) {
               {[
                 { num: "1000+", label: "довольных клиентов" },
                 { num: "4.9", label: "рейтинг на картах" },
-                { num: "200+", label: "позиций в каталоге" },
+                { num: products.length ? String(products.length) : "…", label: `${plural(products.length, ["позиция", "позиции", "позиций"])} в каталоге` },
               ].map((s) => (
                 <div
                   key={s.label}
@@ -1090,7 +1096,7 @@ function ProductCard({ product }: { product: Product }) {
                 <motion.div
                   key={item.title}
                   variants={fadeUp}
-                  className="rounded-3xl border p-6"
+                  className="rounded-[20px] border p-6"
                   style={{
                     borderColor: "var(--border)",
                     background: "var(--bg-elevated)",
@@ -1124,13 +1130,13 @@ function ProductCard({ product }: { product: Product }) {
         <div className="mx-auto max-w-7xl">
           <motion.div
             variants={fadeUp}
-            className="relative overflow-hidden rounded-[32px] border border-[#00FF99]/30 p-10 lg:p-16"
+            className="relative overflow-hidden rounded-[20px] border border-[#00FF99]/30 p-10 lg:p-16"
             style={{
               background:
                 "linear-gradient(135deg, var(--accent-soft), var(--bg))",
             }}
           >
-            <div className="pointer-events-none absolute -right-20 -top-20 hidden h-80 w-80 rounded-full bg-[#00FF99]/30 blur-[120px] md:block" />
+            
             <Ornaments />
             <div className="relative">
               <h2 className="max-w-3xl text-3xl font-black leading-[1.1] lg:text-5xl">
@@ -1184,162 +1190,7 @@ function ProductCard({ product }: { product: Product }) {
       </motion.section>
 
       {/* ════════════ FOOTER ════════════ */}
-      <footer
-        id="contacts"
-        className="relative border-t px-5 py-16"
-        style={{
-          borderColor: "var(--border)",
-          background: "var(--bg-deeper)",
-        }}
-      >
-        <SnowDrift />
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-            {/* Col 1 */}
-            <div>
-              <span className="text-2xl font-black">AIMIKO</span>
-              <p
-                className="mt-4 text-sm"
-                style={{ color: "var(--text-muted)" }}
-              >
-                Цифровой прилавок электротранспорта. Опт и розница.
-              </p>
-            </div>
-            {/* Col 2 */}
-            <div>
-              <h4 className="font-bold">Контакты</h4>
-              <div
-                className="mt-4 space-y-3 text-sm"
-                style={{ color: "var(--text-muted)" }}
-              >
-                <a
-                  href="tel:+79882564919"
-                  className="flex items-center gap-2 transition hover:text-[#00FF99]"
-                >
-                  <Phone size={16} /> +7 988 256-49-19
-                </a>
-                <a
-                  href="mailto:aimiko.menegment@mail.ru"
-                  className="flex items-center gap-2 transition hover:text-[#00FF99]"
-                >
-                  <Mail size={16} /> aimiko.menegment@mail.ru
-                </a>
-                <p className="flex items-start gap-2">
-                  <MapPin size={16} className="mt-0.5 shrink-0" />
-                  Москва, ул. Вернисажная, 13 (м. Локомотив)
-                </p>
-              </div>
-            </div>
-            {/* Col 3 */}
-            <div>
-            <h4 className="font-bold">Навигация</h4>
-              <div
-                className="mt-4 space-y-2 text-sm"
-                style={{ color: "var(--text-muted)" }}
-              >
-                <Link href="/catalog" className="block transition hover:text-[#00FF99]">
-                  Каталог
-                </Link>
-                <Link href="/services" className="block transition hover:text-[#00FF99]">
-                  Услуги
-                </Link>
-                {categories.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => handleSelectCategory(c.id)}
-                    className="block transition hover:text-[#00FF99]"
-                  >
-                    {c.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* Col 4 */}
-            <div>
-              <h4 className="font-bold">Соцсети</h4>
-              <div className="mt-4 flex gap-3">
-                <a
-                  href="https://wa.me/79882564919"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border text-[#25D366] transition hover:scale-110"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--surface)",
-                  }}
-                  aria-label="WhatsApp"
-                >
-                  <MessageCircle size={18} />
-                </a>
-                <a
-                  href="https://t.me/Aimiko_Admin"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border text-[#229ED9] transition hover:scale-110"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--surface)",
-                  }}
-                  aria-label="Telegram"
-                >
-                  <Send size={18} />
-                </a>
-                <a
-                  href="https://youtube.com/@aimiko_ru"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border text-[#FF0000] transition hover:scale-110"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--surface)",
-                  }}
-                  aria-label="YouTube"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
-                </a>
-                <a
-                  href="https://www.instagram.com/aimiko.official"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border transition hover:scale-110"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--surface)",
-                  }}
-                  aria-label="Instagram"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <defs>
-                      <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#FDB750" />
-                        <stop offset="30%" stopColor="#F58529" />
-                        <stop offset="60%" stopColor="#DD2A7B" />
-                        <stop offset="100%" stopColor="#8134AF" />
-                      </linearGradient>
-                    </defs>
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" stroke="url(#igGrad)" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" stroke="url(#igGrad)" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" stroke="url(#igGrad)" />
-                  </svg>
-                </a>
-                 </div>
-            </div>
-          </div>
-          <div
-            className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8 text-sm"
-            style={{
-              borderColor: "var(--border)",
-              color: "var(--text-faint)",
-            }}
-          >
-            <p>© {new Date().getFullYear()} Aimiko. Все права защищены.</p>
-            <div className="flex items-center gap-1">
-              Powered by <Gauge size={16} className="text-[#00FF99]" />{" "}
-              <span className="text-[#00FF99]">Aimiko Tech</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

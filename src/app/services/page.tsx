@@ -10,6 +10,8 @@ const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { getServices, type Service } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
@@ -39,10 +41,7 @@ export default function ServicesPage() {
           <Link href="/" className="relative flex items-center gap-2">
             <BrandLogo className="h-6 md:h-7" /><LogoHat />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm md:flex" style={{ color: "var(--text-muted)" }}>
-            <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>
-            <Link href="/services" className="text-[#00FF99]">Услуги</Link>
-          </nav>
+          <SiteNav active="services" />
           <div className="flex items-center gap-2">
             <ThemeToggle className="hidden md:flex" />
             <Link href="/" className="hidden text-sm transition hover:text-[#00FF99] md:block" style={{ color: "var(--text-muted)" }}>
@@ -50,6 +49,7 @@ export default function ServicesPage() {
             </Link>
             <button
               onClick={openCart}
+              aria-label="Корзина"
               className="relative flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]"
               style={{ borderColor: "var(--border)", background: "var(--surface)" }}
             >
@@ -193,17 +193,7 @@ export default function ServicesPage() {
         </div>
       </div>
 
-      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
-        <SnowDrift />
-        <div className="mx-auto max-w-[1400px] text-center text-sm" style={{ color: "var(--text-faint)" }}>
-          <p>© {new Date().getFullYear()} Aimiko. Москва, ул. Вернисажная, 13 (м. Локомотив)</p>
-          <p className="mt-2">
-            <a href="tel:+79882564919" className="transition hover:text-[#00FF99]">
-              <Phone size={12} className="inline mr-1" /> +7 988 256-49-19
-            </a>
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

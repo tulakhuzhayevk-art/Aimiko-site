@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CheckCircle2,
   Gift,
   Minus,
   Plus,
@@ -137,11 +138,11 @@ ${orderMessage}`,
             initial={{ scale: 0.94, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.94, y: 20 }}
-            className="w-full max-w-md rounded-3xl border p-6 text-center shadow-2xl"
+            className="w-full max-w-md rounded-[20px] border p-6 text-center shadow-2xl"
             style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}
           >
-            <div className="relative mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#00FF99]/15 text-4xl shadow-[0_0_35px_rgba(0,255,153,0.25)]">
-              🛵
+            <div className="relative mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#00FF99]/15 text-[#00FF99]">
+              <Truck size={34} strokeWidth={1.75} />
               <span className="absolute -right-2 -top-1 rounded-full bg-[#00FF99] px-2 py-1 text-xs font-black text-black">
                 OK
               </span>
@@ -476,7 +477,7 @@ ${orderMessage}`,
 
                   {orderSuccess && (
                     <div className="mb-4 rounded-2xl border border-[#00FF99]/40 bg-[#00FF99]/10 p-5 text-center">
-                      <div className="mb-2 text-3xl">🎉</div>
+                      <CheckCircle2 size={32} strokeWidth={1.75} className="mx-auto mb-2 text-[#00FF99]" />
                       <div className="mb-2 text-lg font-black text-[#00FF99]">
                         Заявка принята
                       </div>

@@ -29,6 +29,7 @@ import { BackButton } from "@/components/BackButton";
 import { CategoryTabs } from "@/components/CategoryTabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { PriceLine, ProductBadge, StockLine } from "@/components/ProductBits";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories, subcategories } from "@/data/categories";
@@ -82,7 +83,7 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
             </div>
             <div className="mt-3 flex items-center justify-between">
               <PriceLine product={product} size="lg" />
-              <button onClick={handleAddToCart} className={`h-10 rounded-xl px-5 text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:shadow-[0_0_25px_rgba(0,255,153,0.2)]"}`}>
+              <button onClick={handleAddToCart} className={`h-10 rounded-xl px-5 text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
                 {inCart ? "✓ В корзине" : "В корзину"}
               </button>
             </div>
@@ -116,7 +117,7 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
           <div className="mt-auto pt-3 md:pt-4">
             <PriceLine product={product} />
           </div>
-          <button onClick={handleAddToCart} className={`mt-3 h-10 w-full rounded-xl text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:shadow-[0_0_25px_rgba(0,255,153,0.2)]"}`}>
+          <button onClick={handleAddToCart} className={`mt-3 h-10 w-full rounded-xl text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
             {inCart ? "✓ В корзине" : "В корзину"}
           </button>
         </div>
@@ -329,7 +330,7 @@ function CatalogContent() {
           <div className="flex items-center gap-2">
             <ThemeToggle className="hidden md:flex" />
             <Link href="/" className="hidden text-sm transition hover:text-[#00FF99] md:block" style={{ color: "var(--text-muted)" }}>← На главную</Link>
-            <button onClick={openCart} className="relative flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+            <button onClick={openCart} aria-label="Корзина" className="relative flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
               <ShoppingCart size={18} />
               {totalItems > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#00FF99] px-1 text-[11px] font-bold text-black">{totalItems}</span>}
             </button>
@@ -470,41 +471,7 @@ function CatalogContent() {
       </div>
 
       {/* Footer */}
-      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
-        <SnowDrift />
-        <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <span className="text-xl font-black">AIMIKO</span>
-              <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>Цифровой прилавок электротранспорта. Опт и розница.</p>
-            </div>
-            <div>
-              <h4 className="font-bold">Контакты</h4>
-              <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                <a href="tel:+79882564919" className="flex items-center gap-2 transition hover:text-[#00FF99]"><Phone size={14} /> +7 988 256-49-19</a>
-                <a href="mailto:aimiko.menegment@mail.ru" className="flex items-center gap-2 transition hover:text-[#00FF99]"><Mail size={14} /> aimiko.menegment@mail.ru</a>
-                <p className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0" />Москва, ул. Вернисажная, 13</p>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-bold">Каталог</h4>
-              <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                {categories.map((c) => (<button key={c.id} onClick={() => { setActiveCategoryId(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="block transition hover:text-[#00FF99]">{c.title}</button>))}
-              </div>
-            </div>
-            <div>
-              <h4 className="font-bold">Соцсети</h4>
-              <div className="mt-3 flex gap-3">
-                <a href="https://wa.me/79882564919" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}><MessageCircle size={16} /></a>
-                <a href="https://t.me/Aimiko_Admin" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}><Send size={16} /></a>
-              </div>
-            </div>
-          </div>
-          <div className="mt-8 border-t pt-6 text-sm" style={{ borderColor: "var(--border)", color: "var(--text-faint)" }}>
-            <p>© {new Date().getFullYear()} Aimiko. Все права защищены.</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <AnimatePresence>
         {showMobileFilters && (<><motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowMobileFilters(false)} className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm lg:hidden" /><motion.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", damping: 28, stiffness: 280 }} className="fixed left-0 top-0 z-[80] h-full w-[320px] overflow-y-auto border-r p-5 lg:hidden" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}><div className="mb-5 flex items-center justify-between"><div className="flex items-center gap-2"><SlidersHorizontal size={18} className="text-[#00FF99]" /><span className="text-lg font-bold">Фильтры</span></div><button onClick={() => setShowMobileFilters(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border" style={{ borderColor: "var(--border)" }}><X size={18} /></button></div>{filtersContent}<button onClick={() => setShowMobileFilters(false)} className="mt-6 h-12 w-full rounded-xl bg-[#00FF99] font-semibold text-black">Показать {filteredProducts.length} {pluralItems(filteredProducts.length)}</button></motion.div></>)}

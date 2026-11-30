@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Toaster } from "sonner";
 import { NewYearPreloader, ScrollDrift, Snowfall, newYearHeadScript } from "@/components/newyear";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
 import { CookieNotice } from "@/components/analytics/CookieNotice";
+
+// Фирменный шрифт с кириллицей. next/font скачивает его при сборке и отдаёт с нашего сайта
+const onest = Onest({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-onest",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aimiko.ru"),
@@ -57,7 +65,7 @@ export default function RootLayout({
         {/* Новогодний сезон: выполняется до отрисовки, чтобы ничего не мелькало */}
         <script dangerouslySetInnerHTML={{ __html: newYearHeadScript }} />
       </head>
-      <body>
+      <body className={onest.variable}>
         <Providers>
           {children}
           <YandexMetrika />

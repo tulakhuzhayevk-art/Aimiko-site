@@ -26,6 +26,8 @@ const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteNav } from "@/components/SiteNav";
 import { formatRub } from "@/lib/price";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories } from "@/data/categories";
@@ -118,11 +120,11 @@ export default function ProductPage() {
             <Link href="/" className="relative flex items-center gap-2">
               <BrandLogo className="h-6 md:h-7" /><LogoHat />
             </Link>
-            <Link href="/catalog" className="hidden text-sm transition hover:text-[#00FF99] md:block" style={{ color: "var(--text-muted)" }}>← Каталог</Link>
+            <SiteNav active="catalog" />
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle className="hidden md:flex" />
-            <button onClick={openCart} className="relative flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+            <button onClick={openCart} aria-label="Корзина" className="relative flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
               <ShoppingCart size={18} />
               {totalItems > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#00FF99] px-1 text-[11px] font-bold text-black">{totalItems}</span>}
             </button>
@@ -133,7 +135,7 @@ export default function ProductPage() {
 
       <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-24" style={{ paddingTop: "calc(env(safe-area-inset-top) + 6rem)" }}>
         <BackButton />
-        <div className="mb-6 flex items-center gap-1.5 text-sm" style={{ color: "var(--text-faint)" }}>
+        <div className="mb-6 hidden items-center gap-1.5 text-sm md:flex" style={{ color: "var(--text-faint)" }}>
           <Link href="/" className="transition hover:text-[#00FF99]">Главная</Link>
           <ChevronRight size={14} />
           <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>
@@ -145,7 +147,7 @@ export default function ProductPage() {
         <motion.div initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.15 } } }} className="grid gap-8 lg:grid-cols-2">
           {/* Gallery */}
           <motion.div variants={fadeUp} className="min-w-0">
-            <div className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer" style={{ background: "var(--bg-deeper)" }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onClick={() => setLightboxOpen(true)}>
+            <div className="relative aspect-square overflow-hidden rounded-[20px] cursor-pointer" style={{ background: "var(--bg-deeper)" }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onClick={() => setLightboxOpen(true)}>
               {lightboxOpen && (
                 <ImageLightbox
                   images={product.images}
@@ -165,15 +167,15 @@ export default function ProductPage() {
               </div>
               {hasManyImages && (
                 <>
-                  <button onClick={prevImage} className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black"><ChevronLeft size={20} /></button>
-                  <button onClick={nextImage} className="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black"><ChevronRight size={20} /></button>
+                  <button onClick={prevImage} aria-label="Предыдущее фото" className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black"><ChevronLeft size={20} /></button>
+                  <button onClick={nextImage} aria-label="Следующее фото" className="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-black/50 backdrop-blur-md transition hover:bg-[#00FF99] hover:text-black"><ChevronRight size={20} /></button>
                 </>
               )}
             </div>
             {hasManyImages && (
               <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
                 {product.images.map((img: string, idx: number) => (
-                  <button key={img} onClick={() => setImageIndex(idx)} className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${imageIndex === idx ? "border-[#00FF99]" : "border-transparent opacity-50 hover:opacity-100"}`} style={{ background: "var(--bg-deeper)" }}>
+                  <button key={img} onClick={() => setImageIndex(idx)} aria-label={`Фото ${idx + 1}`} className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${imageIndex === idx ? "border-[#00FF99]" : "border-transparent opacity-50 hover:opacity-100"}`} style={{ background: "var(--bg-deeper)" }}>
                     <Image src={img} alt="" width={80} height={80} className="h-full w-full object-cover" />
                   </button>
                 ))}
@@ -245,7 +247,7 @@ export default function ProductPage() {
                   />
                   <button onClick={() => setQty((q) => q + 1)} className="flex h-12 w-12 items-center justify-center rounded-r-xl transition hover:bg-[#00FF99]/10 hover:text-[#00FF99]"><Plus size={16} /></button>
                 </div>
-                <button onClick={handleAddToCart} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl font-bold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:shadow-[0_0_35px_rgba(0,255,153,0.2)]"}`}>
+                <button onClick={handleAddToCart} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl font-bold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
                   <ShoppingCart size={18} />
                   {inCart ? "✓ В корзине" : `В корзину${qty > 1 ? ` (${qty} шт.)` : ""}`}
                 </button>
@@ -301,42 +303,7 @@ export default function ProductPage() {
       </div>
 
       {/* Footer */}
-      <footer className="relative border-t px-5 py-12" style={{ borderColor: "var(--border)", background: "var(--bg-deeper)" }}>
-        <SnowDrift />
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <span className="text-xl font-black">AIMIKO</span>
-              <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>Цифровой прилавок электротранспорта. Опт и розница.</p>
-            </div>
-            <div>
-              <h4 className="font-bold">Контакты</h4>
-              <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                <a href="tel:+79882564919" className="flex items-center gap-2 transition hover:text-[#00FF99]"><Phone size={14} /> +7 988 256-49-19</a>
-                <a href="mailto:aimiko.menegment@mail.ru" className="flex items-center gap-2 transition hover:text-[#00FF99]"><Mail size={14} /> aimiko.menegment@mail.ru</a>
-                <p className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0" />Москва, ул. Вернисажная, 13</p>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-bold">Навигация</h4>
-              <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                <Link href="/" className="block transition hover:text-[#00FF99]">Главная</Link>
-                <Link href="/catalog" className="block transition hover:text-[#00FF99]">Каталог</Link>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-bold">Соцсети</h4>
-              <div className="mt-3 flex gap-3">
-                <a href="https://wa.me/79882564919" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}><MessageCircle size={16} /></a>
-                <a href="https://t.me/Aimiko_Admin" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-xl border transition hover:text-[#00FF99]" style={{ borderColor: "var(--border)", background: "var(--surface)" }}><Send size={16} /></a>
-              </div>
-            </div>
-          </div>
-          <div className="mt-8 border-t pt-6 text-sm" style={{ borderColor: "var(--border)", color: "var(--text-faint)" }}>
-            <p>© {new Date().getFullYear()} Aimiko. Все права защищены.</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
       {/* Sticky CTA для мобилки */}
       <div
         className="fixed bottom-0 left-0 right-0 z-40 border-t md:hidden"
@@ -348,9 +315,9 @@ export default function ProductPage() {
       >
         <div className="flex items-center gap-3 p-4">
           <div className="flex-1">
-            <p className="text-2xl font-black text-[#00FF99]">{product.price.toLocaleString()} ₽</p>
+            <p className="whitespace-nowrap text-2xl font-black tabular-nums text-[#00FF99]">{formatRub(product.price)}</p>
             {product.oldPrice && (
-              <p className="text-xs line-through" style={{ color: "var(--text-faint)" }}>{product.oldPrice.toLocaleString()} ₽</p>
+              <p className="text-xs line-through" style={{ color: "var(--text-faint)" }}>{formatRub(product.oldPrice)}</p>
             )}
           </div>
           {inCart ? (
