@@ -16,10 +16,11 @@ import {
   Truck,
   ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { formatPrice, pluralItems, useCart } from "@/lib/cart-context";
 import { GiftIllustration } from "@/components/newyear";
 import { reachGoal } from "@/lib/metrika";
+import { LIMITS, normalizePhone } from "@/lib/order-validation";
 
 const FREE_DELIVERY_THRESHOLD = 50000;
 
@@ -47,6 +48,12 @@ export function CartDrawer() {
   const [paymentMethod, setPaymentMethod] = useState("Наличные");
   const [customerComment, setCustomerComment] = useState("");
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [sending, setSending] = useState(false);
+  // Защита от ботов: когда открыли форму и скрытое поле-ловушка (человек его не видит)
+  const formOpenedAt = useRef(0);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const deliveryProgress = Math.min(
     (totalPrice / FREE_DELIVERY_THRESHOLD) * 100,
@@ -73,48 +80,52 @@ export function CartDrawer() {
   const telegramLink = `https://t.me/aimikoorders_bot`;
 
   const sendOrderToTelegram = async () => {
-    if (!customerPhone.trim()) {
-      alert("Укажите номер телефона для связи");
+    if (sending) return;
+    setFormError("");
+    if (!normalizePhone(customerPhone)) {
+      setPhoneError("Проверьте номер: например, +7 999 123-45-67");
       return;
     }
+    setPhoneError("");
+    setSending(true);
 
-    const res = await fetch("/api/order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: `🛒 Новый заказ Aimiko
+    try {
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: customerName,
+          phone: customerPhone,
+          city: customerCity,
+          address: customerAddress,
+          payment: paymentMethod,
+          comment: customerComment,
+          items: items.map((i) => ({ id: i.product.id, qty: i.quantity })),
+          website: honeypotRef.current?.value || "",
+          elapsed: formOpenedAt.current ? Date.now() - formOpenedAt.current : 0,
+        }),
+      });
+      const data = await res.json().catch(() => null);
 
-👤 Клиент: ${customerName || "Не указано"}
-📞 Телефон: ${customerPhone || "Не указано"}
-🏙 Город: ${customerCity || "Не указано"}
-📍 Адрес: ${customerAddress || "Не указано"}
-💳 Оплата: ${paymentMethod}
-💬 Комментарий: ${customerComment || "Нет"}
+      if (!res.ok || !data?.ok) {
+        const message = data?.error || "Не получилось отправить заявку. Напишите нам в WhatsApp.";
+        if (data?.field === "phone") setPhoneError(message);
+        else setFormError(message);
+        return;
+      }
 
-${orderMessage}`,
-        name: customerName,
-        phone: customerPhone,
-        city: customerCity,
-        address: customerAddress,
-        payment: paymentMethod,
-        comment: customerComment,
-        items: orderLines,
-        total: formatPrice(totalPrice),
-      }),
-    });
+      // Метрика: цель «Заказ» с суммой (личные данные клиента не передаются)
+      reachGoal("order", { order_price: totalPrice, currency: "RUB" });
 
-    if (!res.ok) {
-      alert("Не получилось отправить заказ. Попробуйте WhatsApp.");
-      return;
+      setOrderSuccess(true);
+      setShowCheckoutOptions(false);
+      clear();
+      closeCart();
+    } catch {
+      setFormError("Нет связи с сервером. Проверьте интернет или напишите нам в WhatsApp.");
+    } finally {
+      setSending(false);
     }
-
-    // Метрика: цель «Заказ» с суммой (личные данные клиента не передаются)
-    reachGoal("order", { order_price: totalPrice, currency: "RUB" });
-
-    setOrderSuccess(true);
-    setShowCheckoutOptions(false);
-    clear();
-    closeCart();
   };
 
   const handleRemove = (productId: string) => {
@@ -511,7 +522,10 @@ ${orderMessage}`,
                   {!orderSuccess && !showCheckoutOptions && (
                     <button
                       type="button"
-                      onClick={() => setShowCheckoutOptions((value) => !value)}
+                      onClick={() => {
+                        formOpenedAt.current = Date.now();
+                        setShowCheckoutOptions((value) => !value);
+                      }}
                       className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00FF99] font-semibold text-black transition hover:scale-[1.02]"
                     >
                       <ShoppingBag size={18} />
@@ -525,20 +539,35 @@ ${orderMessage}`,
                         <input
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
+                          maxLength={LIMITS.name}
+                          autoComplete="name"
                           placeholder="Ваше имя"
                           className="h-10 rounded-xl border px-3 text-sm outline-none"
                           style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
                         />
-                        <input
-                          value={customerPhone}
-                          onChange={(e) => setCustomerPhone(e.target.value)}
-                          placeholder="Телефон для связи"
-                          className="h-10 rounded-xl border px-3 text-sm outline-none"
-                          style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
-                        />
+                        <div>
+                          <input
+                            value={customerPhone}
+                            onChange={(e) => { setCustomerPhone(e.target.value); if (phoneError) setPhoneError(""); }}
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            maxLength={25}
+                            placeholder="Телефон для связи *"
+                            aria-invalid={phoneError ? true : undefined}
+                            aria-describedby={phoneError ? "order-phone-error" : undefined}
+                            className="h-10 w-full rounded-xl border px-3 text-sm outline-none"
+                            style={{ borderColor: phoneError ? "#f87171" : "var(--border)", background: "var(--bg)", color: "var(--text)" }}
+                          />
+                          {phoneError && (
+                            <p id="order-phone-error" role="alert" className="mt-1 text-xs text-red-400">{phoneError}</p>
+                          )}
+                        </div>
                         <input
                           value={customerCity}
                           onChange={(e) => setCustomerCity(e.target.value)}
+                          maxLength={LIMITS.city}
+                          autoComplete="address-level2"
                           placeholder="Город"
                           className="h-10 rounded-xl border px-3 text-sm outline-none"
                           style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
@@ -546,6 +575,8 @@ ${orderMessage}`,
                         <input
                           value={customerAddress}
                           onChange={(e) => setCustomerAddress(e.target.value)}
+                          maxLength={LIMITS.address}
+                          autoComplete="street-address"
                           placeholder="Адрес доставки"
                           className="h-10 rounded-xl border px-3 text-sm outline-none"
                           style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
@@ -562,20 +593,37 @@ ${orderMessage}`,
                         <textarea
                           value={customerComment}
                           onChange={(e) => setCustomerComment(e.target.value)}
+                          maxLength={LIMITS.comment}
                           placeholder="Комментарий к заказу"
                           className="min-h-16 rounded-xl border px-3 py-2 text-sm outline-none"
                           style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
                         />
+                        {/* Ловушка для ботов: невидима для людей и экранных дикторов */}
+                        <input
+                          ref={honeypotRef}
+                          type="text"
+                          name="website"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          aria-hidden="true"
+                          defaultValue=""
+                          style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+                        />
                       </div>
 
                       <div className="shrink-0 p-3" style={{ borderTop: "1px solid var(--border)" }}>
+                      {formError && (
+                        <p role="alert" className="mb-2 text-center text-xs text-red-400">{formError}</p>
+                      )}
                       <button
                         type="button"
                         onClick={sendOrderToTelegram}
-                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00FF99] font-semibold text-black transition hover:scale-[1.02]"
+                        disabled={sending}
+                        aria-busy={sending}
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00FF99] font-semibold text-black transition hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70"
                       >
                         <Send size={16} />
-                        Отправить заявку
+                        {sending ? "Отправляем…" : "Отправить заявку"}
                       </button>
                       </div>
                     </div>
