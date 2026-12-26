@@ -23,7 +23,7 @@ export function allow(key: string, limit: number, windowMs: number): boolean {
 }
 
 /** IP покупателя: nginx передаёт его в X-Real-IP */
-export function clientIp(req: Request): string {
+export function clientIp(req: { headers: Pick<Headers, "get"> }): string {
   return (
     req.headers.get("x-real-ip") ||
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

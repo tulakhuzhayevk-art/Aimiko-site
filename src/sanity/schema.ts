@@ -1,3 +1,5 @@
+import { categories, subcategories, SERVICE_SUB } from "../data/categories";
+
 const product = {
     name: "product",
     title: "Товар",
@@ -26,12 +28,7 @@ const product = {
         title: "Категория (главная)",
         type: "string",
         options: {
-          list: [
-            { title: "Электровелосипеды и самокаты", value: "vehicles" },
-            { title: "Аккумуляторы", value: "batteries" },
-            { title: "Запчасти", value: "parts" },
-            { title: "Сборка батарей", value: "assembly" },
-          ],
+          list: categories.map((c) => ({ title: c.title, value: c.id })),
         },
         validation: (Rule: any) => Rule.required(),
       },
@@ -41,20 +38,8 @@ const product = {
         type: "string",
         options: {
           list: [
-            // → Электровелосипеды и самокаты
-            { title: "Электровелосипеды", value: "electric-bikes" },
-            { title: "Электросамокаты", value: "scooters" },
-            // → Аккумуляторы
-            { title: "Готовые батареи для велосипедов", value: "bike-batteries" },
-            { title: "Ячейки 18650/21700/Lifepo4", value: "cells" },
-            // → Запчасти
-            { title: "Запчасти для электровелосипедов", value: "bike-spare-parts" },
-            { title: "Запчасти на U2 PREMIUM", value: "u2-premium-parts" },
-            { title: "Аксессуары (шлемы, очки, сумки)", value: "accessories" },
-            // → Сборка батарей
-            { title: "BMS и расходники", value: "bms" },
-            { title: "Точечная сварка и инструменты", value: "welding-tools" },
-            { title: "Услуги (сборка, диагностика)", value: "services" },
+            ...subcategories.map((s) => ({ title: s.title, value: s.id })),
+            { title: "Услуги (сборка, диагностика)", value: SERVICE_SUB },
           ],
         },
         validation: (Rule: any) => Rule.required(),

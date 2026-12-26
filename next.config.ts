@@ -48,10 +48,20 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "apicdn.sanity.io" },
     ],
   },
+  // Две услуги раньше лежали в каталоге как товары
+  async redirects() {
+    return ["polnyi-remont-besplatno-krome-motora", "proverka-akkumulyatora"].map((id) => ({
+      source: `/catalog/${id}`,
+      destination: `/services/${id}`,
+      permanent: false,
+    }));
+  },
   async headers() {
     if (!isProd) return [];
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Админка не попадает в поиск
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Ответы API заказа не кэшируются нигде
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];

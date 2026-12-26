@@ -30,7 +30,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { formatRub } from "@/lib/price";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
-import { categories } from "@/data/categories";
+import { categories, subcategories } from "@/data/categories";
 import { products as localProducts } from "@/data/products";
 import { getProducts } from "@/sanity/queries";
 import { useCart } from "@/lib/cart-context";
@@ -68,7 +68,10 @@ export default function ProductPage() {
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
-    return allProducts.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4);
+    // Сначала из того же подраздела: к тормозам показываем тормоза, а не любую запчасть
+    const others = allProducts.filter((p) => p.categoryId === product.categoryId && p.id !== product.id);
+    const near = others.filter((p) => p.subcategoryId === product.subcategoryId);
+    return [...near, ...others.filter((p) => p.subcategoryId !== product.subcategoryId)].slice(0, 4);
   }, [product, allProducts]);;
 
   if (isLoading) {
@@ -93,7 +96,10 @@ export default function ProductPage() {
 
   const hasManyImages = product.images.length > 1;
   const inCart = isInCart(product.id);
+  // Товары из админки добавляют без характеристик: тогда вкладки не нужны, сразу показываем описание
+  const hasSpecs = product.specs.length > 0;
   const category = categories.find((c) => c.id === product.categoryId);
+  const sub = subcategories.find((s) => s.id === product.subcategoryId && s.title !== category?.title);
   const nextImage = () => setImageIndex((c) => (c + 1) % product.images.length);
   const prevImage = () => setImageIndex((c) => (c - 1 + product.images.length) % product.images.length);
   const handleTouchStart = (e: React.TouchEvent) => setTouchStartX(e.touches[0].clientX);
@@ -139,7 +145,8 @@ export default function ProductPage() {
           <Link href="/" className="transition hover:text-[#00FF99]">Главная</Link>
           <ChevronRight size={14} />
           <Link href="/catalog" className="transition hover:text-[#00FF99]">Каталог</Link>
-          {category && (<><ChevronRight size={14} /><span>{category.title}</span></>)}
+          {category && (<><ChevronRight size={14} /><Link href={`/catalog?category=${category.id}`} className="transition hover:text-[#00FF99]">{category.title}</Link></>)}
+          {category && sub && (<><ChevronRight size={14} /><Link href={`/catalog?category=${category.id}&sub=${sub.id}`} className="transition hover:text-[#00FF99]">{sub.title}</Link></>)}
           <ChevronRight size={14} />
           <span style={{ color: "var(--text)" }}>{product.name}</span>
         </div>
@@ -193,13 +200,13 @@ export default function ProductPage() {
             </div>
 
             {/* Tabs */}
-            <div className="mt-6 flex gap-1 rounded-xl border p-1" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+            {hasSpecs && <div className="mt-6 flex gap-1 rounded-xl border p-1" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
               <button onClick={() => setActiveTab("specs")} className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition ${activeTab === "specs" ? "bg-[#00FF99] text-black" : ""}`} style={activeTab !== "specs" ? { color: "var(--text-muted)" } : {}}>Характеристики</button>
               <button onClick={() => setActiveTab("description")} className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition ${activeTab === "description" ? "bg-[#00FF99] text-black" : ""}`} style={activeTab !== "description" ? { color: "var(--text-muted)" } : {}}>Описание</button>
-            </div>
+            </div>}
 
             <div className="mt-4">
-              {activeTab === "specs" ? (
+              {hasSpecs && activeTab === "specs" ? (
                 <div className="space-y-1">
                   {product.specs.map((spec: { label: string; value: string }, idx: number) => (
                     <div key={spec.label} className="flex items-center justify-between rounded-xl px-4 py-3" style={{ background: idx % 2 === 0 ? "var(--surface)" : "transparent" }}>

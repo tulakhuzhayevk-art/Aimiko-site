@@ -1,6 +1,7 @@
 import { client } from "./client";
 import { products as localProducts } from "@/data/products";
 import type { Product, ProductSpec } from "@/data/products";
+import { placeProduct, SERVICE_SUB } from "@/data/categories";
 
 export async function getProducts(): Promise<Product[]> {
   try {
@@ -33,12 +34,10 @@ export async function getProducts(): Promise<Product[]> {
     const sanityIds = sanityProducts.map((p: any) => p.id);
     const localOnly = localProducts.filter((p) => !sanityIds.includes(p.id));
 
-    const formatted = sanityProducts.map((p: any) => ({
+    const formatted = sanityProducts.filter((p: any) => p.subcategoryId !== SERVICE_SUB).map((p: any) => ({
       id: p.id || "",
       name: p.name || "",
-      category: p.category || "",
-      categoryId: p.categoryId || "",
-      subcategoryId: p.subcategoryId || "",
+      ...placeProduct(p.id || "", p.subcategoryId, p.categoryId),
       description: p.description || "",
       price: p.price || "0 ₽",
       oldPrice: p.oldPrice || undefined,
@@ -90,9 +89,7 @@ export async function getProduct(id: string): Promise<Product | null> {
     return {
       id: p.id || "",
       name: p.name || "",
-      category: p.category || "",
-      categoryId: p.categoryId || "",
-      subcategoryId: p.subcategoryId || "",
+      ...placeProduct(p.id || "", p.subcategoryId, p.categoryId),
       description: p.description || "",
       price: p.price || "0 ₽",
       oldPrice: p.oldPrice || undefined,
@@ -131,7 +128,11 @@ export type Service = {
   isPopular: boolean;
 };
 
+// Две услуги заведены в Sanity как товары — берём и их
+const IS_SERVICE = `(_type == "service" || (_type == "product" && subcategoryId == "${SERVICE_SUB}"))`;
+
 const SERVICE_PROJECTION = `{
+  _type,
   "id": slug.current,
   name,
   shortDescription,
@@ -152,7 +153,8 @@ function normalizeService(s: any): Service {
     name: s.name || "",
     shortDescription: s.shortDescription || "",
     description: s.description || "",
-    price: s.price || "",
+    // У услуг-товаров цена «0 ₽»
+    price: s._type === "product" && !/[1-9]/.test(s.price || "") ? "Бесплатно" : s.price || "",
     duration: s.duration || undefined,
     warranty: s.warranty || undefined,
     location: s.location || undefined,
@@ -168,7 +170,7 @@ function normalizeService(s: any): Service {
 
 export async function getServices(): Promise<Service[]> {
   try {
-    const query = `*[_type == "service"] | order(_createdAt desc) ${SERVICE_PROJECTION}`;
+    const query = `*[${IS_SERVICE}] | order(_type desc, _createdAt desc) ${SERVICE_PROJECTION}`;
     const data = await client.fetch(query);
     return (data || []).map(normalizeService);
   } catch (error) {
@@ -179,7 +181,7 @@ export async function getServices(): Promise<Service[]> {
 
 export async function getService(id: string): Promise<Service | null> {
   try {
-    const query = `*[_type == "service" && slug.current == $id][0] ${SERVICE_PROJECTION}`;
+    const query = `*[${IS_SERVICE} && slug.current == $id][0] ${SERVICE_PROJECTION}`;
     const data = await client.fetch(query, { id });
     return data ? normalizeService(data) : null;
   } catch (error) {

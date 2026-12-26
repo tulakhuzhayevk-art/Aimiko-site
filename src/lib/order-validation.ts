@@ -95,7 +95,7 @@ export function validateOrder(body: unknown): ValidationResult {
     const it = raw as Record<string, unknown>;
     const id = typeof it?.id === "string" ? it.id : "";
     const qty = Number(it?.qty);
-    if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(id) || !Number.isInteger(qty) || qty < 1 || qty > LIMITS.qty) {
+    if (!/^[a-zа-яё0-9][a-zа-яё0-9-]{0,119}$/i.test(id) || !Number.isInteger(qty) || qty < 1 || qty > LIMITS.qty) {
       return { ok: false, field: "items", message: "В корзине есть неверная позиция. Обновите страницу." };
     }
     const same = items.find((x) => x.id === id);

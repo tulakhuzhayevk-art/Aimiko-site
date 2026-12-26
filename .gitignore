@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# тренировочный режим админки (локальные данные)
+/.admin-dev/
+/public/admin-dev/

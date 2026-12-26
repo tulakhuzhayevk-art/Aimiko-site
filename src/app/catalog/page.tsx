@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
 import dynamic from "next/dynamic";
@@ -128,12 +128,23 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
 
 function CatalogContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
-  const [activeSubcategoryId, setActiveSubcategoryId] = useState<string | null>(null);
+  // Раздел живёт в адресе (?category=parts&sub=brakes): ссылку можно отправить, а «Назад» возвращает в тот же раздел
+  const activeSub = subcategories.find((s) => s.id === searchParams.get("sub"));
+  const activeSubcategoryId = activeSub?.id ?? null;
+  const activeCategoryId = activeSub?.categoryId ?? categories.find((c) => c.id === searchParams.get("category"))?.id ?? null;
+  const openSection = (categoryId: string | null, subId: string | null = null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("category");
+    params.delete("sub");
+    if (categoryId) params.set("category", categoryId);
+    if (subId) params.set("sub", subId);
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? pathname + "?" + qs : pathname);
+    window.scrollTo({ top: 0 });
+  };
   const [sortBy, setSortBy] = useState("popular");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
@@ -175,27 +186,6 @@ function CatalogContent() {
   useEffect(() => { setCurrentPage(1); }, [searchQuery, activeCategoryId, activeSubcategoryId, sortBy, statusFilter]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [currentPage]);
 
-  // При смене категории сбрасываем подкатегорию (чтобы не остался "осиротевший" фильтр)
-  useEffect(() => { setActiveSubcategoryId(null); }, [activeCategoryId]);
-  // Читаем ?category= из URL при заходе с главной
-  useEffect(() => {
-    const cat = searchParams.get("category");
-    if (cat) {
-      setActiveCategoryId(cat);
-    }
-  }, [searchParams]);
-  useEffect(() => {
-    const params = new URLSearchParams(Array.from(searchParams.entries()));
-    if (activeCategoryId) {
-      params.set("category", activeCategoryId);
-    } else {
-      params.delete("category");
-    }
-    const qs = params.toString();
-    router.replace(qs ? pathname + "?" + qs : pathname, { scroll: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeCategoryId]);
-
   const filteredProducts = useMemo<Product[]>(() => {
     let result = [...allProducts];
     const query = debouncedSearchQuery.trim().toLowerCase();
@@ -203,7 +193,7 @@ function CatalogContent() {
       result = result.filter((p) => {
         const specsText = (p.specs || []).map((s) => `${s.label} ${s.value}`).join(" ");
         const shortSpecsText = (p.shortSpecs || []).join(" ");
-        return [p.name, p.category, p.description, specsText, shortSpecsText]
+        return [p.name, p.category, categories.find((c) => c.id === p.categoryId)?.title, p.description, specsText, shortSpecsText]
           .join(" ")
           .toLowerCase()
           .includes(query);
@@ -225,8 +215,9 @@ function CatalogContent() {
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
   const paginatedProducts = filteredProducts.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE);
   const activeCategory = activeCategoryId ? categories.find((c) => c.id === activeCategoryId) : null;
-  const clearAllFilters = () => { setSearchQuery(""); setActiveCategoryId(null); setActiveSubcategoryId(null); setStatusFilter(null); setSortBy("popular"); };
-  const hasActiveFilters = !!activeSubcategoryId || !!statusFilter;
+  const clearAllFilters = () => { setSearchQuery(""); openSection(null); setStatusFilter(null); setSortBy("popular"); };
+  const activeSubs = subcategories.filter((s) => s.categoryId === activeCategoryId);
+  const hasActiveFilters = !!statusFilter;
 
   const filtersContent = (
     <div className="space-y-6">
@@ -242,7 +233,7 @@ function CatalogContent() {
           <label className="mb-2 block text-sm font-semibold">Категория</label>
           <div className="space-y-1">
             <button
-              onClick={() => { setActiveCategoryId(null); setActiveSubcategoryId(null); }}
+              onClick={() => openSection(null)}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${!activeCategoryId ? "bg-[#00FF99]/10 font-semibold text-[#00FF99]" : ""}`}
               style={activeCategoryId ? { color: "var(--text-muted)" } : {}}
             >
@@ -257,12 +248,12 @@ function CatalogContent() {
               return (
                 <div key={cat.id}>
                   <button
-                    onClick={() => { setActiveCategoryId(isActive ? null : cat.id); setActiveSubcategoryId(null); }}
+                    onClick={() => openSection(isActive ? null : cat.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${isActive ? "bg-[#00FF99]/10 font-semibold text-[#00FF99]" : ""}`}
                     style={!isActive ? { color: "var(--text-muted)" } : {}}
                   >
-                    <span className="flex items-center gap-1.5">
-                      {catSubs.length > 0 && (
+                    <span className="flex items-center gap-1.5 text-left">
+                      {catSubs.length > 1 && (
                         <ChevronRight
                           size={14}
                           className="transition-transform"
@@ -274,7 +265,7 @@ function CatalogContent() {
                     <span className="text-xs" style={{ color: "var(--text-faint)" }}>{count}</span>
                   </button>
 
-                  {isActive && catSubs.length > 0 && (
+                  {isActive && catSubs.length > 1 && (
                     <div className="mt-1 ml-3 space-y-0.5 border-l pl-2" style={{ borderColor: "var(--border)" }}>
                       {catSubs.map((sub) => {
                         const subCount = allProducts.filter((p) => p.subcategoryId === sub.id).length;
@@ -282,7 +273,7 @@ function CatalogContent() {
                         return (
                           <button
                             key={sub.id}
-                            onClick={() => setActiveSubcategoryId(subActive ? null : sub.id)}
+                            onClick={() => openSection(cat.id, subActive ? null : sub.id)}
                             className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition ${subActive ? "bg-[#00FF99]/10 font-semibold text-[#00FF99]" : ""}`}
                             style={!subActive ? { color: "var(--text-muted)" } : {}}
                           >
@@ -345,10 +336,23 @@ function CatalogContent() {
           <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--text-faint)" }}>
             <Link href="/" className="transition hover:text-[#00FF99]">Главная</Link>
             <ChevronRight size={14} />
-            <span style={{ color: "var(--text)" }}>Каталог</span>
-            {activeCategory && (<><ChevronRight size={14} /><span style={{ color: "var(--text)" }}>{activeCategory.title}</span></>)}
+            {activeCategory ? (
+              <button onClick={() => openSection(null)} className="transition hover:text-[#00FF99]">Каталог</button>
+            ) : (
+              <span style={{ color: "var(--text)" }}>Каталог</span>
+            )}
+            {activeCategory && (
+              <>
+                <ChevronRight size={14} />
+                {activeSub ? (
+                  <button onClick={() => openSection(activeCategory.id)} className="transition hover:text-[#00FF99]">{activeCategory.title}</button>
+                ) : (
+                  <span style={{ color: "var(--text)" }}>{activeCategory.title}</span>
+                )}
+              </>
+            )}
           </div>
-          <h1 className="mt-3 text-3xl font-black lg:text-4xl">{activeCategory ? activeCategory.title : "Каталог"}</h1>
+          <h1 className="mt-3 text-3xl font-black lg:text-4xl">{activeSub?.title ?? activeCategory?.title ?? "Каталог"}</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--text-muted)" }}>
             {isLoading ? (
               "Загрузка..."
@@ -361,7 +365,31 @@ function CatalogContent() {
           </p>
         </div>
 
-        <CategoryTabs categories={categories} activeId={activeCategoryId} onChange={setActiveCategoryId} />
+        <CategoryTabs categories={categories} activeId={activeCategoryId} onChange={(id) => openSection(id)} />
+        {/* На компьютере подразделы есть в боковой панели, на телефоне показываем их сразу под разделами */}
+        {activeCategoryId && activeSubs.length > 1 && (
+          <div className="mb-5 flex flex-wrap gap-2 lg:hidden" role="group" aria-label="Подразделы">
+            {activeSubs.map((sub) => {
+              const isActive = sub.id === activeSubcategoryId;
+              return (
+                <button
+                  key={sub.id}
+                  aria-pressed={isActive}
+                  onClick={() => openSection(activeCategoryId, isActive ? null : sub.id)}
+                  className={`min-h-10 rounded-xl border px-3 py-2 text-left text-sm transition ${isActive ? "border-[#00FF99]/50 bg-[#00FF99]/10 font-semibold text-[#00FF99]" : ""}`}
+                  style={isActive ? {} : { borderColor: "var(--border)", background: "var(--surface)" }}
+                >
+                  {sub.title}
+                  {!isLoading && (
+                    <span className="ml-1.5 text-xs" style={{ color: "var(--text-faint)" }}>
+                      {allProducts.filter((p) => p.subcategoryId === sub.id).length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="flex gap-6">
           <aside className="hidden w-[260px] shrink-0 lg:block">
             <div className="sticky top-24 rounded-2xl border p-5" style={{ borderColor: "var(--border)", background: "var(--bg-elevated)" }}>
@@ -387,14 +415,6 @@ function CatalogContent() {
 
             {hasActiveFilters && (
               <div className="mb-4 flex flex-wrap gap-2">
-                {activeSubcategoryId && (
-                  <button
-                    onClick={() => setActiveSubcategoryId(null)}
-                    className="flex items-center gap-1 rounded-full border border-[#00FF99]/30 bg-[#00FF99]/10 px-3 py-1 text-xs font-semibold text-[#00FF99]"
-                  >
-                    {subcategories.find((s) => s.id === activeSubcategoryId)?.title} <X size={12} />
-                  </button>
-                )}
                 {statusFilter && (
                   <button
                     onClick={() => setStatusFilter(null)}
@@ -429,7 +449,7 @@ function CatalogContent() {
               </div>
             ) : paginatedProducts.length > 0 ? (
               <motion.div
-                key={`${activeCategoryId}-${sortBy}-${currentPage}-${view}`}
+                key={`${activeCategoryId}-${activeSubcategoryId}-${sortBy}-${currentPage}-${view}`}
                 initial={isMobile ? false : "hidden"}
                 animate={isMobile ? false : "visible"}
                 variants={isMobile ? undefined : stagger}

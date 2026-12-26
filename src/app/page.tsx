@@ -119,6 +119,7 @@ const categoryIcons = { Bike, Zap, BatteryCharging, Wrench } as const;
     "batteries": BatteryCharging,
     "parts": Wrench,
     "assembly": Zap,
+    "accessories": ShieldCheck,
   };
   
   function CategoryCard({
@@ -137,7 +138,7 @@ const categoryIcons = { Bike, Zap, BatteryCharging, Wrench } as const;
         variants={fadeUp}
         whileHover={{ y: -6 }}
         onClick={onClick}
-        className="ny-snowcap group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-[20px] border p-7 text-left transition"
+        className="ny-snowcap group relative flex min-h-[200px] gap-4 md:last:col-span-2 lg:col-span-2 lg:[&:nth-child(n+4)]:col-span-3 flex-col justify-between overflow-hidden rounded-[20px] border p-7 text-left transition"
         style={{
           borderColor: isActive ? "#00FF99" : "var(--border)",
           background: isActive ? "var(--accent-soft)" : "var(--bg-elevated)",
@@ -882,7 +883,7 @@ function ProductCard({ product }: { product: Product }) {
               </button>
             )}
           </motion.div>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
           {categories.map((category) => {
               const count = products.filter((p) => p.categoryId === category.id).length;
               return (

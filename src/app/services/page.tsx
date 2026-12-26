@@ -126,7 +126,7 @@ export default function ServicesPage() {
                 <div className="flex flex-1 flex-col p-5">
                 <h3 className="text-2xl lg:text-3xl font-black leading-tight group-hover:text-[#00FF99]">{service.name}</h3>
                 <p className="mt-4 text-base lg:text-lg leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                      {service.shortDescription}
+                      {service.shortDescription || service.description}
                     </p>
 
                   <div className="mt-4 flex flex-wrap gap-2">

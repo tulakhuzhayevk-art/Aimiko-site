@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/Providers";
-import { Toaster } from "sonner";
-import { NewYearPreloader, ScrollDrift, Snowfall, newYearHeadScript } from "@/components/newyear";
-import { YandexMetrika } from "@/components/analytics/YandexMetrika";
-import { CookieNotice } from "@/components/analytics/CookieNotice";
+import { SiteChrome } from "@/components/SiteChrome";
+import { newYearHeadScript } from "@/components/newyear";
 
 // Фирменный шрифт с кириллицей. next/font скачивает его при сборке и отдаёт с нашего сайта
 const onest = Onest({
@@ -66,15 +63,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: newYearHeadScript }} />
       </head>
       <body className={onest.variable}>
-        <Providers>
-          {children}
-          <YandexMetrika />
-          <CookieNotice />
-        </Providers>
-        <Snowfall />
-        <ScrollDrift />
-        <NewYearPreloader />
-        <Toaster position="bottom-center" theme="dark" richColors />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );
