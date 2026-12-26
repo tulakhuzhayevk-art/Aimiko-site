@@ -3,33 +3,27 @@ import Link from "next/link";
 import { logout } from "@/app/admin/actions";
 
 export function AdminHeader({ user, training }: { user: string; training: boolean }) {
+  const item = "flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-[15px] text-[var(--text-muted)] transition hover:bg-white/10 hover:text-white";
   return (
-    <>
-      <header
-        className="border-b border-[var(--border)] bg-[var(--bg-deeper)]"
-        style={{ paddingTop: "env(safe-area-inset-top)" }}
-      >
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
-          <Link href="/admin" className="text-lg font-black tracking-tight">
-            Aimiko <span className="text-[var(--accent)]">товары</span>
-          </Link>
-          <div className="flex items-center gap-1 text-sm text-[var(--text-muted)]">
-            <a href="/catalog" target="_blank" className="flex h-11 items-center gap-1.5 rounded-lg px-2 hover:text-white">
-              <ExternalLink size={16} /> Сайт
-            </a>
-            <form action={logout}>
-              <button className="flex h-11 items-center gap-1.5 rounded-lg px-2 hover:text-white" title={`Вы вошли как ${user}`}>
-                <LogOut size={16} /> Выйти
-              </button>
-            </form>
-          </div>
+    <header className="border-b border-[var(--border)] bg-[var(--bg-deeper)]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+        <Link href="/admin" className="text-lg font-semibold">
+          Товары <span className="text-[var(--accent)]">Aimiko</span>
+        </Link>
+        <div className="-mr-2.5 flex items-center">
+          <a href="/catalog" target="_blank" className={item}>
+            <ExternalLink size={17} /> Сайт
+          </a>
+          <form action={logout}>
+            <button className={item} title={`Вы вошли как ${user}`}>
+              <LogOut size={17} /> Выйти
+            </button>
+          </form>
         </div>
-      </header>
+      </div>
       {training && (
-        <p className="bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-black">
-          Тренировочный режим: копия каталога, живой сайт не меняется
-        </p>
+        <p className="bg-[var(--accent)]/12 px-4 py-2 text-center text-sm text-[var(--accent)]">Тренировка: живой сайт не меняется</p>
       )}
-    </>
+    </header>
   );
 }

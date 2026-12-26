@@ -108,14 +108,14 @@ body {
   }
 
   /* Хедер — frosted glass */
-  .light header {
+  .light header:where(:not(.admin *)) {
     background: rgba(240, 241, 245, 0.8) !important;
     backdrop-filter: blur(20px) saturate(1.4) !important;
     -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
   }
 
   /* Фон — мягкий градиент вместо плоского цвета */
-  .light main {
+  .light main:where(:not(.admin *)) {
     background: linear-gradient(
       180deg,
       #edeef2 0%,

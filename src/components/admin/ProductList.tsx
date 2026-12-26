@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { savePrice } from "@/app/admin/actions";
 import { categories, SERVICE_SUB, subcategories } from "@/data/categories";
 import type { AdminRow } from "@/lib/admin/types";
-import { chip, field, primary } from "./styles";
+import { PriceTag } from "./PriceTag";
+import { field, primary, secondary } from "./styles";
 
 const STEP = 50;
 const rub = (n: number | null) => (n ? `${n.toLocaleString("ru-RU")} ₽` : "без цены");
@@ -40,43 +41,63 @@ export function ProductList({ rows }: { rows: AdminRow[] }) {
 
   const reset = () => setLimit(STEP);
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 pb-28 pt-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-black">Товары</h1>
-        <Link href="/admin/new" className={`${primary} max-sm:hidden`}>
-          <Plus size={20} /> Добавить товар
-        </Link>
-      </div>
+  const visible = rows.filter((r) => !r.hidden);
+  const pickCat = (id: string) => {
+    setCat(id);
+    reset();
+  };
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_280px]">
-        <div className="relative">
-          <Search size={18} className="pointer-events-none absolute left-3.5 top-[15px] text-[var(--text-faint)]" />
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              reset();
-            }}
-            placeholder="Найти товар"
-            aria-label="Найти товар"
-            className={`${field} pl-10 pr-11`}
-          />
-          {query && (
-            <button onClick={() => setQuery("")} aria-label="Очистить поиск" className="absolute right-0 top-0 grid h-12 w-11 place-items-center">
-              <X size={18} />
-            </button>
-          )}
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:pt-6 lg:grid lg:grid-cols-[250px_1fr] lg:gap-8">
+      {/* Категории: на компьютере списком слева, на телефоне — выпадающим списком */}
+      <nav aria-label="Категории" className="hidden lg:block">
+        <ul className="sticky top-6 space-y-0.5 text-[15px]">
+          <RailItem title="Все товары" count={visible.length} on={!cat} onClick={() => pickCat("")} />
+          {categories.map((c) => {
+            const subs = subcategories.filter((s) => s.categoryId === c.id && s.title !== c.title);
+            const open = cat === c.id || subs.some((s) => s.id === cat);
+            return (
+              <li key={c.id}>
+                <ul>
+                  <RailItem title={c.title} count={visible.filter((r) => r.categoryId === c.id).length} on={cat === c.id} onClick={() => pickCat(c.id)} />
+                  {open &&
+                    subs.map((s) => (
+                      <RailItem key={s.id} inner title={s.title} count={visible.filter((r) => r.subcategoryId === s.id).length} on={cat === s.id} onClick={() => pickCat(s.id)} />
+                    ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="min-w-0">
+        <h1 className="sr-only">Товары</h1>
+        <div className="flex gap-3">
+          <div className="relative min-w-0 flex-1">
+            <Search size={19} className="pointer-events-none absolute left-3.5 top-[15px] text-[var(--text-faint)]" />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                reset();
+              }}
+              placeholder="Найти товар"
+              aria-label="Найти товар"
+              className={`${field} pl-11 pr-11`}
+            />
+            {query && (
+              <button onClick={() => setQuery("")} aria-label="Очистить поиск" className="absolute right-0 top-0 grid h-12 w-11 place-items-center">
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          <Link href="/admin/new" className={`${primary} shrink-0 max-sm:hidden`}>
+            <Plus size={20} /> Добавить товар
+          </Link>
         </div>
-        <select
-          value={cat}
-          onChange={(e) => {
-            setCat(e.target.value);
-            reset();
-          }}
-          aria-label="Категория"
-          className={field}
-        >
+
+        <select value={cat} onChange={(e) => pickCat(e.target.value)} aria-label="Категория" className={`${field} mt-2.5 lg:hidden`}>
           <option value="">Все категории</option>
           {categories.map((c) => (
             <optgroup key={c.id} label={c.title}>
@@ -91,38 +112,41 @@ export function ProductList({ rows }: { rows: AdminRow[] }) {
             </optgroup>
           ))}
         </select>
-      </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            aria-pressed={filter === f.id}
-            onClick={() => {
-              setFilter(f.id);
-              reset();
-            }}
-            className={chip(filter === f.id)}
-          >
-            {f.label} <span className="font-normal opacity-70">{rows.filter(f.test).length}</span>
-          </button>
-        ))}
-      </div>
-
-      {found.length === 0 ? (
-        <p className="py-16 text-center text-[var(--text-muted)]">Ничего не нашлось. Измените поиск или фильтр.</p>
-      ) : (
-        <ul className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-          {found.slice(0, limit).map((r) => (
-            <Row key={r.id} r={r} />
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          {/* «Скрытые» показываем, только когда они есть */}
+          {filters.filter((f) => f.id !== "hidden" || filter === "hidden" || rows.some(f.test)).map((f) => (
+            <button
+              key={f.id}
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                setFilter(f.id);
+                reset();
+              }}
+              className={`flex h-11 items-center gap-1.5 border-b-[3px] text-[15px] transition ${
+                filter === f.id ? "border-[var(--accent)] font-semibold" : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              {f.label} <span className="num text-lg leading-none">{rows.filter(f.test).length}</span>
+            </button>
           ))}
-        </ul>
-      )}
-      {found.length > limit && (
-        <button onClick={() => setLimit(limit + STEP)} className="mt-4 h-12 w-full rounded-xl border border-[var(--border)] font-semibold">
-          Показать ещё {Math.min(STEP, found.length - limit)} из {found.length - limit}
-        </button>
-      )}
+        </div>
+
+        {found.length === 0 ? (
+          <p className="py-16 text-center text-[var(--text-muted)]">Ничего не нашлось. Измените поиск, категорию или фильтр.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-[var(--border)] bg-[var(--bg-elevated)] max-sm:-mx-4 sm:rounded-lg">
+            {found.slice(0, limit).map((r) => (
+              <Row key={r.id} r={r} />
+            ))}
+          </ul>
+        )}
+        {found.length > limit && (
+          <button onClick={() => setLimit(limit + STEP)} className={`${secondary} mt-4 w-full`}>
+            Показать ещё {Math.min(STEP, found.length - limit)} из {found.length - limit}
+          </button>
+        )}
+      </div>
 
       <div
         className="fixed inset-x-0 bottom-0 z-10 border-t border-[var(--border)] bg-[var(--bg-deeper)] px-4 pt-3 sm:hidden"
@@ -136,19 +160,36 @@ export function ProductList({ rows }: { rows: AdminRow[] }) {
   );
 }
 
+function RailItem({ title, count, on, inner, onClick }: { title: string; count: number; on: boolean; inner?: boolean; onClick: () => void }) {
+  return (
+    <li>
+      <button
+        aria-pressed={on}
+        onClick={onClick}
+        className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-lg py-1.5 pr-3 text-left leading-tight transition ${inner ? "pl-7" : "pl-3"} ${
+          on ? "bg-[var(--surface-hover)] font-semibold text-[var(--accent)]" : "hover:bg-white/5"
+        }`}
+      >
+        {title}
+        <span className="num text-lg leading-none text-[var(--text-muted)]">{count}</span>
+      </button>
+    </li>
+  );
+}
+
 function Row({ r }: { r: AdminRow }) {
   const sub = subcategories.find((s) => s.id === r.subcategoryId)?.title || (r.subcategoryId === SERVICE_SUB ? "Услуги" : "Без категории");
+  const off = r.status !== "В наличии";
   return (
-    <li className="flex items-center gap-3 py-2.5">
+    <li className="flex items-center gap-3 px-4 py-2.5">
       <Link href={`/admin/${r.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-elevated)]">
-          {r.photo && <Image src={r.photo} alt="" fill sizes="56px" className="object-cover" />}
+        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded bg-[var(--bg)]">
+          {r.photo && <Image src={r.photo} alt="" fill sizes="64px" className={`object-cover ${off ? "opacity-45 grayscale" : ""}`} />}
         </span>
         <span className="min-w-0">
-          <span className="line-clamp-2 font-semibold leading-snug group-hover:text-[var(--accent)]">{r.name || "Без названия"}</span>
-          <span className="block truncate text-sm text-[var(--text-faint)]">
-            {r.status !== "В наличии" && <span className="text-orange-300">{r.status} · </span>}
-            {sub}
+          <span className="line-clamp-2 font-medium leading-snug group-hover:text-[var(--accent)]">{r.name || "Без названия"}</span>
+          <span className="mt-0.5 block truncate text-sm text-[var(--text-faint)]">
+            {off ? <span className="font-medium text-[var(--mark)]">{r.status}</span> : sub}
           </span>
         </span>
       </Link>
@@ -198,7 +239,7 @@ function PriceCell({ r }: { r: AdminRow }) {
           if (e.key === "Enter") e.currentTarget.blur();
           if (e.key === "Escape") setEditing(false);
         }}
-        className="h-11 w-28 shrink-0 rounded-lg border border-[var(--accent)] bg-[var(--bg-elevated)] px-2 text-right text-base outline-none"
+        className="tag num h-[52px] w-[104px] shrink-0 px-2.5 text-right text-[27px] outline-none ring-3 ring-[var(--accent)]/45"
       />
     );
   }
@@ -210,10 +251,9 @@ function PriceCell({ r }: { r: AdminRow }) {
         setEditing(true);
       }}
       title="Изменить цену"
-      className="min-h-11 w-28 shrink-0 rounded-lg px-2 text-right tabular-nums transition hover:bg-[var(--surface-hover)] disabled:opacity-40"
+      className="shrink-0 rounded-[3px] transition hover:ring-3 hover:ring-[var(--accent)]/30 disabled:opacity-40"
     >
-      {r.oldPrice && <span className="block text-xs text-[var(--text-faint)] line-through">{rub(r.oldPrice)}</span>}
-      <span className="font-bold">{rub(r.price)}</span>
+      <PriceTag price={r.price} oldPrice={r.oldPrice} />
     </button>
   );
 }

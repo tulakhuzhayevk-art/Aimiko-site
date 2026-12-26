@@ -1,0 +1,117 @@
+/*
+ * Цвета те же, что на сайте в тёмной теме. Заданы здесь ещё раз, чтобы светлая тема
+ * магазина, включённая в этом же браузере, не перекрашивала админку.
+ * Главный элемент — полочный ценник: тёмный — обычная цена, зелёный — скидка.
+ */
+.admin {
+  --bg: #0d0d0d;
+  --bg-elevated: #191919;
+  --bg-deeper: #0a0a0a;
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --text-faint: rgba(255, 255, 255, 0.56);
+  --border: rgba(255, 255, 255, 0.14);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --accent: #00ff99;
+  --accent-hover: #33ffad;
+  --on-accent: #0a0a0a;
+  --mark: #ff7a7a;
+
+  color-scheme: dark;
+  font-family: var(--font-golos), system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Фон под страницей: виден, когда её оттягивают на телефоне */
+html:not(.light) body:has(.admin),
+html.light body:has(.admin) {
+  background: #0d0d0d;
+}
+
+html:has(.admin) {
+  scrollbar-color: #3d3d3d #0d0d0d;
+}
+html:has(.admin)::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+html:has(.admin)::-webkit-scrollbar-thumb {
+  background: #3d3d3d;
+}
+
+.admin :focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.admin .num {
+  font-family: var(--font-price), var(--font-golos), sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+/* Ценник */
+.admin .tag {
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+.admin .tag[data-sale="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* В списке скидок сотни: сплошной зелёный там слепит, поэтому только рамка и цифры */
+.admin .tag-small[data-sale="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  color: var(--accent);
+}
+.admin .tag-small .tag-old {
+  color: var(--text-muted);
+}
+.admin .tag-old {
+  position: relative;
+  display: inline-block;
+}
+.admin .tag-old::after {
+  content: "";
+  position: absolute;
+  inset: 48% -4px auto;
+  border-top: 1.5px solid currentColor;
+  transform: rotate(-9deg);
+}
+/* Цену пишут прямо на ценнике */
+.admin .tag-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-bottom: 2px dashed color-mix(in srgb, currentColor 50%, transparent);
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  line-height: 1.05;
+  outline: none;
+}
+.admin .tag-input::placeholder {
+  color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.admin .tag-input:focus {
+  border-bottom: 2px solid var(--accent);
+}
+.admin .tag[data-sale="true"] .tag-input:focus {
+  border-bottom: 2px solid var(--on-accent);
+}
+.admin .tag-input[aria-invalid="true"] {
+  border-bottom: 2px solid var(--mark);
+}
+.admin .tag[data-sale="true"] .tag-input[aria-invalid="true"] {
+  border-bottom: 3px solid #b00020;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin .tag {
+    transition: background-color 0.18s ease;
+  }
+}
