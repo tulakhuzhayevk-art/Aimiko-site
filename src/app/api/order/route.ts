@@ -65,11 +65,11 @@ export async function POST(req: Request) {
   const order = v.value;
 
   // 6. Состав и цены — только из каталога
-  type Row = { id: string; name: string; price?: string };
+  type Row = { id: string; name: string; price?: string; status?: string };
   let products: Row[] = [];
   try {
     products = await client.fetch<Row[]>(
-      `*[_type == "product" && slug.current in $ids]{ "id": slug.current, name, price }`,
+      `*[_type == "product" && slug.current in $ids]{ "id": slug.current, name, price, status }`,
       { ids: order.items.map((i) => i.id) },
     );
   } catch {
@@ -88,7 +88,9 @@ export async function POST(req: Request) {
     if (price) total += price * i.qty;
     else hasUnpriced = true;
     const priceText = price ? `${i.qty} шт. × ${rub(price)}` : `${i.qty} шт. × цена по запросу`;
-    return `${idx + 1}. ${p.name} — ${priceText}`;
+    // Товар мог закончиться, пока лежал в корзине: заявку не теряем, но предупреждаем менеджера
+    const soldOut = p.status === "Нет в наличии" ? " ⚠️ НЕТ В НАЛИЧИИ" : "";
+    return `${idx + 1}. ${p.name} — ${priceText}${soldOut}`;
   });
   const totalText = total ? rub(total) + (hasUnpriced ? " + позиции по запросу" : "") : "по запросу";
 

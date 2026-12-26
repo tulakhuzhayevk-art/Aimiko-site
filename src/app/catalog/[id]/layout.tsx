@@ -71,7 +71,11 @@ export default async function ProductLayout({ params, children }: Props) {
               price,
               priceCurrency: "RUB",
               availability:
-                product.status === "В наличии" ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
+                product.status === "В наличии"
+                  ? "https://schema.org/InStock"
+                  : product.status === "Нет в наличии"
+                    ? "https://schema.org/OutOfStock"
+                    : "https://schema.org/BackOrder",
               seller: { "@type": "Organization", name: SITE_NAME },
             },
           }

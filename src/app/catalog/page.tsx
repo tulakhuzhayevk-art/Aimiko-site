@@ -31,6 +31,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PriceLine, ProductBadge, StockLine } from "@/components/ProductBits";
+import { AskStock, isSoldOut } from "@/components/AskStock";
 import { Garland, LogoHat, SnowDrift } from "@/components/newyear";
 import { categories, subcategories } from "@/data/categories";
 import { type Product } from "@/data/products";
@@ -83,9 +84,13 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
             </div>
             <div className="mt-3 flex items-center justify-between">
               <PriceLine product={product} size="lg" />
-              <button onClick={handleAddToCart} className={`h-10 rounded-xl px-5 text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
-                {inCart ? "✓ В корзине" : "В корзину"}
-              </button>
+              {isSoldOut(product.status) ? (
+                <AskStock name={product.name} className="h-10 rounded-xl px-5 text-sm" />
+              ) : (
+                <button onClick={handleAddToCart} className={`h-10 rounded-xl px-5 text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
+                  {inCart ? "✓ В корзине" : "В корзину"}
+                </button>
+              )}
             </div>
           </div>
           <div className="hidden flex-col items-end justify-between md:flex">
@@ -117,9 +122,13 @@ function CatalogProductCard({ product, view }: { product: Product; view: "grid" 
           <div className="mt-auto pt-3 md:pt-4">
             <PriceLine product={product} />
           </div>
-          <button onClick={handleAddToCart} className={`mt-3 h-10 w-full rounded-xl text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
-            {inCart ? "✓ В корзине" : "В корзину"}
-          </button>
+          {isSoldOut(product.status) ? (
+            <AskStock name={product.name} className="mt-3 h-10 w-full rounded-xl text-sm" />
+          ) : (
+            <button onClick={handleAddToCart} className={`mt-3 h-10 w-full rounded-xl text-sm font-semibold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
+              {inCart ? "✓ В корзине" : "В корзину"}
+            </button>
+          )}
         </div>
       </Link>
     </motion.div>

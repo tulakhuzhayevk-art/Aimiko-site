@@ -23,6 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("@/components/CartDrawer").then((m) => m.CartDrawer), { ssr: false });
+import { AskStock, isSoldOut } from "@/components/AskStock";
 import { BackButton } from "@/components/BackButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -96,6 +97,7 @@ export default function ProductPage() {
 
   const hasManyImages = product.images.length > 1;
   const inCart = isInCart(product.id);
+  const soldOut = isSoldOut(product.status);
   // Товары из админки добавляют без характеристик: тогда вкладки не нужны, сразу показываем описание
   const hasSpecs = product.specs.length > 0;
   const category = categories.find((c) => c.id === product.categoryId);
@@ -238,27 +240,31 @@ export default function ProductPage() {
               </div>
             </div>
 
-              <div className="mt-5 flex items-center gap-3">
-                <div className="flex items-center rounded-xl border" style={{ borderColor: "var(--border)" }}>
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-12 w-12 items-center justify-center rounded-l-xl transition hover:bg-[#00FF99]/10 hover:text-[#00FF99]"><Minus size={16} /></button>
-                  <input
-                    type="number"
-                    value={qty}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value);
-                      if (!isNaN(val) && val >= 1) setQty(val);
-                    }}
-                    className="flex h-12 w-16 items-center border-x bg-transparent text-center font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                    style={{ borderColor: "var(--border)", color: "var(--text)" }}
-                    min={1}
-                  />
-                  <button onClick={() => setQty((q) => q + 1)} className="flex h-12 w-12 items-center justify-center rounded-r-xl transition hover:bg-[#00FF99]/10 hover:text-[#00FF99]"><Plus size={16} /></button>
+              {soldOut ? (
+                <AskStock name={product.name} className="mt-5 h-12 w-full rounded-xl" />
+              ) : (
+                <div className="mt-5 flex items-center gap-3">
+                  <div className="flex items-center rounded-xl border" style={{ borderColor: "var(--border)" }}>
+                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-12 w-12 items-center justify-center rounded-l-xl transition hover:bg-[#00FF99]/10 hover:text-[#00FF99]"><Minus size={16} /></button>
+                    <input
+                      type="number"
+                      value={qty}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value);
+                        if (!isNaN(val) && val >= 1) setQty(val);
+                      }}
+                      className="flex h-12 w-16 items-center border-x bg-transparent text-center font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                      min={1}
+                    />
+                    <button onClick={() => setQty((q) => q + 1)} className="flex h-12 w-12 items-center justify-center rounded-r-xl transition hover:bg-[#00FF99]/10 hover:text-[#00FF99]"><Plus size={16} /></button>
+                  </div>
+                  <button onClick={handleAddToCart} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl font-bold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
+                    <ShoppingCart size={18} />
+                    {inCart ? "✓ В корзине" : `В корзину${qty > 1 ? ` (${qty} шт.)` : ""}`}
+                  </button>
                 </div>
-                <button onClick={handleAddToCart} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl font-bold transition ${inCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black hover:brightness-110"}`}>
-                  <ShoppingCart size={18} />
-                  {inCart ? "✓ В корзине" : `В корзину${qty > 1 ? ` (${qty} шт.)` : ""}`}
-                </button>
-              </div>
+              )}
 
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition hover:border-[#00FF99]/30 hover:text-[#00FF99]" style={{ borderColor: "var(--border)" }}><MessageCircle size={16} />Запросить опт</a>
@@ -294,12 +300,16 @@ export default function ProductPage() {
                       <p className="text-xs" style={{ color: "var(--text-faint)" }}>{p.category}</p>
                       <Link href={`/catalog/${p.id}`} className="mt-1 block font-bold transition hover:text-[#00FF99]">{p.name}</Link>
                       <p className="mt-2 text-lg font-black text-[#00FF99]">{formatRub(p.price)}</p>
-                      <button
-                        onClick={() => addItem(p)}
-                        className={`mt-3 h-9 w-full rounded-lg text-sm font-semibold transition ${pInCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black"}`}
-                      >
-                        {pInCart ? "✓ В корзине" : "В корзину"}
-                      </button>
+                      {isSoldOut(p.status) ? (
+                        <AskStock name={p.name} className="mt-3 h-9 w-full rounded-lg text-sm" />
+                      ) : (
+                        <button
+                          onClick={() => addItem(p)}
+                          className={`mt-3 h-9 w-full rounded-lg text-sm font-semibold transition ${pInCart ? "border border-[#00FF99]/30 bg-[#00FF99]/10 text-[#00FF99]" : "bg-[#00FF99] text-black"}`}
+                        >
+                          {pInCart ? "✓ В корзине" : "В корзину"}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -327,10 +337,12 @@ export default function ProductPage() {
               <p className="text-xs line-through" style={{ color: "var(--text-faint)" }}>{formatRub(product.oldPrice)}</p>
             )}
           </div>
-          {inCart ? (
+          {soldOut ? (
+            <AskStock name={product.name} className="h-12 flex-[1.2] rounded-2xl" />
+          ) : inCart ? (
             <button
               onClick={openCart}
-              className="flex h-12 flex-[1.2] items-center justifyrounded-2xl border border-[#00FF99]/30 bg-[#00FF99]/10 font-semibold text-[#00FF99] transition active:scale-95"
+              className="flex h-12 flex-[1.2] items-center justify-center gap-2 rounded-2xl border border-[#00FF99]/30 bg-[#00FF99]/10 font-semibold text-[#00FF99] transition active:scale-95"
             >
               <ShoppingCart size={18} /> В корзине
             </button>

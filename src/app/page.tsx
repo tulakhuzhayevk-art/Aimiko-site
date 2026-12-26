@@ -42,6 +42,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PriceLine, ProductBadge, StockLine, wholesaleText } from "@/components/ProductBits";
+import { AskStock, isSoldOut } from "@/components/AskStock";
 import { formatRub } from "@/lib/price";
 import { plural } from "@/lib/plural";
 import { categories, type Category } from "@/data/categories";
@@ -303,12 +304,16 @@ function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-2 md:mt-6 md:grid-cols-2 md:gap-3">
-        <button
+        {isSoldOut(product.status) ? (
+          <AskStock name={product.name} className="h-10 rounded-xl text-sm md:h-12" />
+        ) : (
+          <button
             onClick={(e) => { e.stopPropagation(); e.preventDefault(); addItem(product); }}
             className="h-10 rounded-xl bg-[#00FF99] text-sm font-semibold text-black transition hover:brightness-110 md:h-12 md:text-base"
           >
             В корзину
           </button>
+        )}
             <button
             type="button"
             onClick={(e) => {
