@@ -4,12 +4,15 @@ import { ArrowLeft, Camera, Check, ExternalLink, Eye, EyeOff, Loader2, Star, X }
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { saveProduct, setHidden } from "@/app/admin/actions";
 import { categories, subcategories } from "@/data/categories";
+import { clearDraft, deliverPhoto, NEW, onPhoto, restoreDraft, sameValues, valuesOf, writeDraft, type FormValues } from "@/lib/admin/draft";
+import { listView } from "@/lib/admin/list-view";
 import { uploadPhoto } from "@/lib/admin/photo";
-import { STATUSES, type AdminProduct, type Photo } from "@/lib/admin/types";
+import { STATUSES, type AdminProduct } from "@/lib/admin/types";
+import { BackBar } from "./BackBar";
 import { PriceTagLarge } from "./PriceTag";
 import { chip, field, primary, secondary } from "./styles";
 
@@ -25,51 +28,75 @@ export function NewProduct({ training }: { training: boolean }) {
   return <ProductForm key={n} product={null} training={training} onAgain={() => setN(n + 1)} />;
 }
 
-type Props = { product: AdminProduct | null; training: boolean; onAgain?: () => void };
+type Back = { href: string; label: string };
+type Props = { product: AdminProduct | null; training: boolean; onAgain?: () => void; back?: Back };
+const TO_LIST: Back = { href: "/admin", label: "Все товары" };
 
-export function ProductForm({ product, training, onAgain }: Props) {
+const never = () => () => {};
+
+export function ProductForm(props: Props) {
+  // Черновик лежит в браузере, сервер его не знает: после загрузки страницы форма открывается заново, уже с ним
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+  return <Form key={String(inBrowser)} {...props} inBrowser={inBrowser} />;
+}
+
+function Form({ product, training, onAgain, back = TO_LIST, inBrowser }: Props & { inBrowser: boolean }) {
   const router = useRouter();
-  const [photos, setPhotos] = useState<Photo[]>(product?.photos ?? []);
+  const id = product?.id ?? NEW;
+  // base — то, что сейчас сохранено; v — то, что в форме
+  const [base, setBase] = useState(() => valuesOf(product));
+  const [draft] = useState(() => (inBrowser ? restoreDraft(id, base) : null));
+  const [v, setV] = useState(draft?.values ?? base);
+  const [restored, setRestored] = useState(!!draft);
   const [uploading, setUploading] = useState(0);
-  const [name, setName] = useState(product?.name ?? "");
-  const [price, setPrice] = useState(String(product?.price ?? ""));
-  const [oldPrice, setOldPrice] = useState(String(product?.oldPrice ?? ""));
-  const [sale, setSale] = useState(!!product?.oldPrice);
-  // Цена до включения скидки: если скидку тут же выключить, цена вернётся
-  const [before, setBefore] = useState<string | null>(null);
-  const [cat, setCat] = useState(product?.categoryId ?? "");
-  const [sub, setSub] = useState(product?.subcategoryId ?? "");
-  const [status, setStatus] = useState<string>(product?.status ?? "В наличии");
-  const [description, setDescription] = useState(product?.description.trim() ?? "");
   const [error, setError] = useState<Errors>(null);
-  const [dirty, setDirty] = useState(false);
   const [done, setDone] = useState<{ slug: string } | null>(null);
   const [pending, start] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Не даём случайно закрыть вкладку с несохранённым товаром
+  const { photos, name, price, oldPrice, sale, before, cat, sub, status, description } = v;
+  const dirty = !sameValues(v, base);
+
   useEffect(() => {
-    if (!dirty) return;
+    if (!inBrowser) return;
+    if (dirty) writeDraft(id, { base, values: v });
+    else clearDraft(id);
+  }, [inBrowser, dirty, id, base, v]);
+
+  useEffect(
+    () => onPhoto(id, (p) => setV((old) => (old.photos.some((o) => o.ref === p.ref) ? old : { ...old, photos: [...old.photos, p] }))),
+    [id],
+  );
+
+  // Правки не пропадут, а вот фото, которое ещё грузится, пропало бы вместе с вкладкой
+  useEffect(() => {
+    if (!uploading) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [uploading]);
 
-  const touch = () => {
-    setDirty(true);
+  const edit = (patch: Partial<FormValues>) => {
+    setV((old) => ({ ...old, ...patch }));
     setError(null);
+  };
+
+  const discard = () => {
+    const mine = v;
+    edit(base);
+    setRestored(false);
+    toast(product ? "Правки отменены" : "Форма очищена", { action: { label: "Вернуть", onClick: () => setV(mine) } });
   };
 
   const addFiles = async (list: FileList | null) => {
     const files = Array.from(list ?? []);
     if (fileRef.current) fileRef.current.value = "";
     if (!files.length) return;
-    touch();
+    setError(null);
     setUploading((n) => n + files.length);
     for (const f of files) {
       try {
-        const p = await uploadPhoto(f);
-        setPhotos((old) => (old.some((o) => o.ref === p.ref) ? old : [...old, p]));
+        deliverPhoto(id, await uploadPhoto(f), base);
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Фото не загрузилось.");
       } finally {
@@ -78,25 +105,13 @@ export function ProductForm({ product, training, onAgain }: Props) {
     }
   };
 
-  const toggleSale = () => {
-    touch();
-    if (sale) {
-      if (before !== null) setPrice(before);
-      setBefore(null);
-      setOldPrice("");
-      setSale(false);
-    } else {
-      setBefore(price);
-      setOldPrice(price);
-      setSale(true);
-    }
-  };
+  const toggleSale = () =>
+    edit(sale ? { price: before ?? price, before: null, oldPrice: "", sale: false } : { before: price, oldPrice: price, sale: true });
 
   const takeOff = (percent: number) => {
-    touch();
     const n = (Number(oldPrice) * (100 - percent)) / 100;
     // Дорогие товары округляем до 10 ₽, дешёвые — до рубля
-    setPrice(String(n >= 1000 ? Math.round(n / 10) * 10 : Math.max(1, Math.round(n))));
+    edit({ price: String(n >= 1000 ? Math.round(n / 10) * 10 : Math.max(1, Math.round(n))) });
   };
 
   const subTitle = subcategories.find((s) => s.id === sub)?.title ?? "";
@@ -125,11 +140,15 @@ export function ProductForm({ product, training, onAgain }: Props) {
         showError(res);
         return;
       }
-      setDirty(false);
+      // Сразу, а не эффектом: пока шло сохранение, человек мог уже выйти из карточки
+      clearDraft(id);
+      setBase(v);
+      setRestored(false);
       if (product) {
         toast.success("Сохранено");
         router.refresh();
       } else {
+        listView.reset();
         setDone({ slug: res.slug });
         window.scrollTo({ top: 0 });
       }
@@ -139,14 +158,14 @@ export function ProductForm({ product, training, onAgain }: Props) {
     start(async () => {
       if (!product) return;
       if (dirty) {
-        toast.error("Сначала сохраните изменения.");
+        toast.error("Сначала сохраните или отмените правки.");
         return;
       }
       const res = await setHidden(product.id, !product.hidden);
       if (!res.ok) toast.error(res.message);
       else {
         toast.success(product.hidden ? "Товар снова на сайте" : "Товар скрыт. Найти его можно в фильтре «Скрытые»");
-        router.push("/admin");
+        router.push(back.href, { scroll: back.href !== "/admin" });
         router.refresh();
       }
     });
@@ -170,8 +189,8 @@ export function ProductForm({ product, training, onAgain }: Props) {
               <ExternalLink size={18} /> Открыть на сайте
             </a>
           )}
-          <Link href="/admin" className="py-3 text-center text-[var(--text-muted)] hover:text-[var(--text)]">
-            К списку товаров
+          <Link href="/admin" scroll={false} className={secondary}>
+            <ArrowLeft size={18} /> К списку товаров
           </Link>
         </div>
       </main>
@@ -188,12 +207,20 @@ export function ProductForm({ product, training, onAgain }: Props) {
     );
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-32 pt-3">
-      <Link href="/admin" className="inline-flex h-11 items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text)]">
-        <ArrowLeft size={16} /> Все товары
-      </Link>
-      <h1 className="mb-6 text-2xl font-semibold">{product ? product.name : "Новый товар"}</h1>
+    <main className="mx-auto max-w-5xl px-4 pb-40">
+      <BackBar {...back} />
+      <h1 className="mb-6 mt-3 text-2xl font-semibold">{product ? product.name : "Новый товар"}</h1>
       {product?.hidden && <p className="-mt-3 mb-6 font-medium text-[var(--mark)]">Скрыт: покупатели его не видят.</p>}
+
+      {restored && (
+        <p role="status" className="-mt-2 mb-6 border-l-[3px] border-[var(--accent)] pl-3 leading-snug">
+          {draft?.stale
+            ? "Пока вас не было, товар изменили. Ваши правки на месте, остальное обновлено."
+            : product
+              ? "Продолжаем с того же места: ваши правки на месте, но ещё не сохранены."
+              : "Продолжаем с того же места: этот товар вы ещё не опубликовали."}
+        </p>
+      )}
 
       {/* На телефоне колонки сливаются в одну, порядок задаёт order; на компьютере цена и наличие справа */}
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[1fr_380px] lg:items-start lg:gap-10">
@@ -205,10 +232,7 @@ export function ProductForm({ product, training, onAgain }: Props) {
                 <div key={p.ref} className="relative aspect-square overflow-hidden rounded-lg bg-[var(--bg-elevated)]">
                   <Image src={p.url} alt={`Фото ${i + 1}`} fill sizes="200px" className="object-cover" />
                   <button
-                    onClick={() => {
-                      touch();
-                      setPhotos(photos.filter((x) => x.ref !== p.ref));
-                    }}
+                    onClick={() => edit({ photos: photos.filter((x) => x.ref !== p.ref) })}
                     aria-label={`Удалить фото ${i + 1}`}
                     className="absolute right-0 top-0 grid h-11 w-11 place-items-center"
                   >
@@ -220,10 +244,7 @@ export function ProductForm({ product, training, onAgain }: Props) {
                     <span className="absolute bottom-1.5 left-1.5 rounded bg-[var(--accent)] px-2 py-0.5 text-[13px] font-medium text-[var(--on-accent)]">Главное</span>
                   ) : (
                     <button
-                      onClick={() => {
-                        touch();
-                        setPhotos([p, ...photos.filter((x) => x.ref !== p.ref)]);
-                      }}
+                      onClick={() => edit({ photos: [p, ...photos.filter((x) => x.ref !== p.ref)] })}
                       aria-label={`Сделать фото ${i + 1} главным`}
                       className="absolute bottom-0 left-0 grid h-11 w-11 place-items-center"
                     >
@@ -267,10 +288,7 @@ export function ProductForm({ product, training, onAgain }: Props) {
               value={name}
               maxLength={140}
               aria-invalid={error?.field === "name"}
-              onChange={(e) => {
-                touch();
-                setName(e.target.value);
-              }}
+              onChange={(e) => edit({ name: e.target.value })}
               placeholder="Ручка тормозная левая 14 см"
               className={field}
             />
@@ -286,10 +304,8 @@ export function ProductForm({ product, training, onAgain }: Props) {
                   aria-pressed={cat === c.id}
                   onClick={() => {
                     if (cat === c.id) return;
-                    touch();
-                    setCat(c.id);
                     const only = subcategories.filter((s) => s.categoryId === c.id);
-                    setSub(only.length === 1 ? only[0].id : "");
+                    edit({ cat: c.id, sub: only.length === 1 ? only[0].id : "" });
                   }}
                   className={`${chip(cat === c.id)} text-left`}
                 >
@@ -303,17 +319,14 @@ export function ProductForm({ product, training, onAgain }: Props) {
                   <button
                     key={s.id}
                     aria-pressed={sub === s.id}
-                    onClick={() => {
-                      touch();
-                      setSub(s.id);
-                    }}
+                    onClick={() => edit({ sub: s.id })}
                     className={chip(sub === s.id)}
                   >
                     {s.title}
                   </button>
                 ))}
                 {oddSub && cat === product.categoryId && (
-                  <button aria-pressed={sub === product.subcategoryId} onClick={() => setSub(product.subcategoryId)} className={chip(sub === product.subcategoryId)}>
+                  <button aria-pressed={sub === product.subcategoryId} onClick={() => edit({ sub: product.subcategoryId })} className={chip(sub === product.subcategoryId)}>
                     Как сейчас: {product.category || "без категории"}
                   </button>
                 )}
@@ -332,10 +345,7 @@ export function ProductForm({ product, training, onAgain }: Props) {
               maxLength={5000}
               rows={6}
               aria-invalid={error?.field === "description"}
-              onChange={(e) => {
-                touch();
-                setDescription(e.target.value);
-              }}
+              onChange={(e) => edit({ description: e.target.value })}
               placeholder="К каким моделям подходит, что в комплекте, размеры"
               className={`${field} h-auto py-3 leading-relaxed`}
             />
@@ -354,13 +364,13 @@ export function ProductForm({ product, training, onAgain }: Props) {
                 {sale && (
                   <label id="f-oldPrice" htmlFor="old" className="w-[34%] shrink-0">
                     <span className="text-[15px]">Была</span>
-                    <Money id="old" className="text-[34px]" value={oldPrice} invalid={error?.field === "oldPrice"} onChange={(v) => (touch(), setOldPrice(v))} />
+                    <Money id="old" className="text-[34px]" value={oldPrice} invalid={error?.field === "oldPrice"} onChange={(oldPrice) => edit({ oldPrice })} />
                   </label>
                 )}
                 <label htmlFor="price" className="min-w-0 flex-1">
                   <span className="block text-right text-[15px]">{sale ? "Сейчас" : "Цена"}</span>
                   <span className="flex items-end gap-1.5">
-                    <Money id="price" className="text-right text-[60px]" value={price} invalid={error?.field === "price"} onChange={(v) => (touch(), setPrice(v))} />
+                    <Money id="price" className="text-right text-[60px]" value={price} invalid={error?.field === "price"} onChange={(price) => edit({ price })} />
                     <span className="num pb-1.5 text-4xl leading-none">₽</span>
                   </span>
                 </label>
@@ -404,10 +414,7 @@ export function ProductForm({ product, training, onAgain }: Props) {
                 <button
                   key={s}
                   aria-pressed={status === s}
-                  onClick={() => {
-                    touch();
-                    setStatus(s);
-                  }}
+                  onClick={() => edit({ status: s })}
                   className={`min-h-11 rounded-md px-1.5 text-[15px] leading-tight transition ${status === s ? "bg-[var(--accent)] font-medium text-[var(--on-accent)]" : "hover:bg-[var(--surface-hover)]"}`}
                 >
                   {s}
@@ -437,7 +444,15 @@ export function ProductForm({ product, training, onAgain }: Props) {
         className="fixed inset-x-0 bottom-0 z-10 border-t border-[var(--border)] bg-[var(--bg-deeper)] pt-3"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}
       >
-        <div className="mx-auto flex max-w-5xl justify-end px-4">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 lg:flex-row lg:items-center lg:justify-end lg:gap-6">
+          {dirty && (
+            <p className="flex items-center justify-between gap-4 text-sm text-[var(--text-muted)]">
+              Черновик сохранён
+              <button onClick={discard} disabled={pending} className="-my-1 min-h-11 shrink-0 px-1 font-medium text-[var(--text)] underline underline-offset-4 hover:text-[var(--accent)]">
+                {product ? "Отменить правки" : "Очистить форму"}
+              </button>
+            </p>
+          )}
           <button onClick={submit} disabled={pending || uploading > 0 || (!!product && !dirty)} className={`${primary} w-full lg:w-[380px]`}>
             {pending ? "Сохраняю…" : uploading > 0 ? "Загружаю фото…" : product ? (dirty ? "Сохранить" : "Изменений нет") : "Опубликовать"}
           </button>

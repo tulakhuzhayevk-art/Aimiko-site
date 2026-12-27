@@ -64,12 +64,13 @@ function toProduct(d: RawDoc): AdminProduct {
     photo: photos[0]?.url || null,
     photos,
     hidden: d._id.startsWith(DRAFT),
+    createdAt: d._createdAt,
   };
 }
 
 function toRow(p: AdminProduct): AdminRow {
-  const { id, slug, name, price, oldPrice, categoryId, subcategoryId, status, photo, hidden } = p;
-  return { id, slug, name, price, oldPrice, categoryId, subcategoryId, status, photo, hidden };
+  const { id, slug, name, price, oldPrice, categoryId, subcategoryId, status, photo, hidden, createdAt } = p;
+  return { id, slug, name, price, oldPrice, categoryId, subcategoryId, status, photo, hidden, createdAt };
 }
 
 /** Опубликованный товар важнее черновика; один черновик без публикации — это скрытый товар */
@@ -139,7 +140,7 @@ function newDoc(v: ProductInput, slug: string): Omit<RawDoc, "_id" | "_rev" | "_
 const conflict: SaveResult = {
   ok: false,
   field: "form",
-  message: "Товар только что изменил кто-то другой. Обновите страницу и внесите правки ещё раз.",
+  message: "Товар только что изменил кто-то другой. Обновите страницу: ваши правки останутся.",
 };
 
 // ───────────────────────── Sanity ─────────────────────────

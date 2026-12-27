@@ -4,16 +4,20 @@ import { Plus, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { savePrice } from "@/app/admin/actions";
 import { categories, SERVICE_SUB, subcategories } from "@/data/categories";
+import { draftsSnapshot, NEW, subscribeDrafts } from "@/lib/admin/draft";
+import { listView } from "@/lib/admin/list-view";
 import type { AdminRow } from "@/lib/admin/types";
 import { PriceTag } from "./PriceTag";
 import { field, primary, secondary } from "./styles";
 
 const STEP = 50;
 const rub = (n: number | null) => (n ? `${n.toLocaleString("ru-RU")} ₽` : "без цены");
+
+const remember = () => listView.set({ scroll: window.scrollY });
 
 const filters = [
   { id: "all", label: "Все", test: (r: AdminRow) => !r.hidden },
@@ -23,10 +27,23 @@ const filters = [
 ];
 
 export function ProductList({ rows }: { rows: AdminRow[] }) {
-  const [query, setQuery] = useState("");
-  const [cat, setCat] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [limit, setLimit] = useState(STEP);
+  const [query, setQuery] = useState(() => listView.get().query);
+  const [cat, setCat] = useState(() => listView.get().cat);
+  const [filter, setFilter] = useState(() => listView.get().filter);
+  const [limit, setLimit] = useState(() => listView.get().limit);
+
+  useEffect(() => listView.set({ query, cat, filter, limit }), [query, cat, filter, limit]);
+  useLayoutEffect(() => {
+    window.scrollTo(0, listView.get().scroll);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, []);
+
+  const drafts = JSON.parse(useSyncExternalStore(subscribeDrafts, draftsSnapshot, () => "{}")) as Record<string, string>;
+  const unfinished = [
+    ...(NEW in drafts ? [{ href: "/admin/new", what: "Не опубликован", name: drafts[NEW] || "новый товар" }] : []),
+    ...rows.filter((r) => r.id in drafts).map((r) => ({ href: `/admin/${r.id}`, what: "Не сохранён", name: r.name || "Без названия" })),
+  ];
 
   const found = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -48,7 +65,7 @@ export function ProductList({ rows }: { rows: AdminRow[] }) {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:pt-6 lg:grid lg:grid-cols-[250px_1fr] lg:gap-8">
+    <main onClickCapture={remember} className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:pt-6 lg:grid lg:grid-cols-[250px_1fr] lg:gap-8">
       {/* Категории: на компьютере списком слева, на телефоне — выпадающим списком */}
       <nav aria-label="Категории" className="hidden lg:block">
         <ul className="sticky top-6 space-y-0.5 text-[15px]">
@@ -96,6 +113,22 @@ export function ProductList({ rows }: { rows: AdminRow[] }) {
             <Plus size={20} /> Добавить товар
           </Link>
         </div>
+
+        {unfinished.length > 0 && (
+          <ul aria-label="Незаконченные товары" className="mt-2.5 border-l-[3px] border-[var(--accent)]">
+            {unfinished.map((d) => (
+              <li key={d.href}>
+                <Link href={d.href} className="group flex min-h-12 items-center justify-between gap-3 bg-[var(--bg-elevated)] py-2 pl-3 pr-3.5 leading-snug">
+                  <span className="line-clamp-2">
+                    <span className="text-[var(--text-muted)]">{d.what}: </span>
+                    {d.name}
+                  </span>
+                  <span className="shrink-0 font-medium text-[var(--accent)] group-hover:underline">Продолжить</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <select value={cat} onChange={(e) => pickCat(e.target.value)} aria-label="Категория" className={`${field} mt-2.5 lg:hidden`}>
           <option value="">Все категории</option>

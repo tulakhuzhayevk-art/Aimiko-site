@@ -15,6 +15,8 @@ export type AdminRow = {
   status: string;
   photo: string | null;
   hidden: boolean;
+  /** Когда добавлен, ISO */
+  createdAt: string;
 };
 
 /** Товар целиком — для формы */

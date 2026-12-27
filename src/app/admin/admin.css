@@ -16,6 +16,8 @@
   --accent-hover: #33ffad;
   --on-accent: #0a0a0a;
   --mark: #ff7a7a;
+  /* Столбики в отчёте: тот же зелёный, но спокойнее, на больших пятнах яркий слепит */
+  --bar: #00b870;
 
   color-scheme: dark;
   font-family: var(--font-golos), system-ui, sans-serif;
