@@ -55,6 +55,8 @@ export async function getVisits(days: string[], training: boolean): Promise<Visi
       ids: String(YM_ID),
       metrics: ["ym:s:users", "ym:s:visits", ...known.map((id) => `ym:s:goal${id}users`)].join(),
       dimensions: "ym:s:date",
+      // Без роботов: поисковики и сканеры не покупатели
+      filters: "ym:s:isRobot=='no'",
       date1: days[0],
       date2: days[days.length - 1],
       accuracy: "full",

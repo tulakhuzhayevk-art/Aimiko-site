@@ -118,7 +118,7 @@ async function VisitsReport({ days, training }: { days: string[]; training: bool
         ))}
       </ol>
       <p className="mb-10 mt-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
-        Считаем людей, а не заходы: всего заходов было {n(v.visits)}. Тех, у кого стоит блокировщик рекламы, Метрика не видит, поэтому заявок в
+        Считаем людей, а не заходы: всего заходов было {n(v.visits)}. Роботы не учтены. Тех, у кого стоит блокировщик рекламы, Метрика не видит, поэтому заявок в
         Telegram может быть больше.
       </p>
       <DayChart days={v.days} />
